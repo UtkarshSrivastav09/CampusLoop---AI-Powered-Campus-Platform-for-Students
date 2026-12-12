@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import { Pencil, Trash2, Eye, Plus } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
+import ItemImage from "../components/ItemImage"
 
 const UserSellPost = () => {
   const { isDark } = useTheme()
@@ -117,18 +118,15 @@ const UserSellPost = () => {
               className={`rounded-2xl border overflow-hidden flex flex-col ${cardBg}`}
             >
               {/* IMAGE */}
-              <div className={isDark ? "h-48 bg-slate-900/50" : "h-48 bg-slate-100"}>
-                {item.images?.[0] ? (
-                  <img loading="lazy" decoding="async"
-                    src={item.images[0]}
-                    alt={item.title}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className={`h-full flex items-center justify-center ${textMuted}`}>
-                    No Image
-                  </div>
-                )}
+              <div className={`h-52 shrink-0 overflow-hidden ${isDark ? "bg-slate-900/50" : "bg-slate-100"}`}>
+                <ItemImage
+                  src={item.images?.[0]}
+                  alt={item.title}
+                  title={item.title}
+                  category={item.category}
+                  description={item.description}
+                  className="w-full h-full object-cover transition duration-500 hover:scale-105"
+                />
               </div>
 
               {/* BODY */}

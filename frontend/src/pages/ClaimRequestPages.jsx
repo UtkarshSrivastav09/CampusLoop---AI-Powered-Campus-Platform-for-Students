@@ -7,6 +7,7 @@ import toast from "react-hot-toast"
 import { useDispatch, useSelector } from "react-redux"
 import { fetchClaimRequests } from "../servers/api"
 import { useTheme } from "../context/ThemeContext"
+import ItemImage from "../components/ItemImage"
 
 const ClaimRequestPages = () => {
   const { isDark } = useTheme()
@@ -174,15 +175,17 @@ const ClaimRequestPages = () => {
                       {claim.item?.status || "-"}
                     </div>
 
-                    {claim.item?.images?.[0] && (
-                      <img loading="lazy" decoding="async"
-                        src={claim.item.images[0]}
-                        alt="item"
-                        className={`mt-2 max-h-36 rounded-lg border object-cover ${
-                          isDark ? "border-blue-500/20" : "border-slate-200"
-                        }`}
-                      />
-                    )}
+                    <ItemImage
+                      src={claim.item?.images?.[0]}
+                      alt={claim.item?.title || "item"}
+                      title={claim.item?.title}
+                      category={claim.item?.category}
+                      type={claim.item?.type}
+                      description={claim.item?.description}
+                      className={`mt-2 h-36 w-full rounded-lg border object-cover ${
+                        isDark ? "border-blue-500/20" : "border-slate-200"
+                      }`}
+                    />
                   </div>
                 </div>
 

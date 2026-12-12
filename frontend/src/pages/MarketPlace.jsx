@@ -10,8 +10,9 @@ import {
 } from "lucide-react"
 import { useDispatch, useSelector } from "react-redux"
 import { fetchMarketplaceItems } from "../servers/api"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useTheme } from "../context/ThemeContext"
+import ItemImage from "../components/ItemImage"
 
 const CATEGORIES = [
   "all",
@@ -28,33 +29,29 @@ const MarketPlace = () => {
   const { isDark } = useTheme()
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const { items, loading } = useSelector((state) => state.marketplace)
+  const { items, loading, total, pages } = useSelector((state) => state.marketplace)
 
-  const [search, setSearch] = useState("")
+  const [searchParams] = useSearchParams()
+  // Initialised from ?q= so the Home hero search lands pre-filtered.
+  const [search, setSearch] = useState(() => searchParams.get("q") || "")
   const [category, setCategory] = useState("all")
+  const [page, setPage] = useState(1)
 
-  useEffect(() => {
-    fetchMarketplaceItems(dispatch, { category: "all" })
-  }, [dispatch])
-
+  // Search/category/pagination are handled by the server; Redux holds
+  // only the current page of results.
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchMarketplaceItems(dispatch, {
-        category: category !== "all" ? category : "",
-        search,
+        category,
+        search: search.trim(),
+        page,
+        limit: 12,
       })
     }, 300)
     return () => clearTimeout(timer)
-  }, [category, search, dispatch])
+  }, [category, search, page, dispatch])
 
-  const filtered = items.filter((item) => {
-    const matchSearch = item.title
-      .toLowerCase()
-      .includes(search.toLowerCase())
-    const matchCategory =
-      category === "all" || item.category === category
-    return matchSearch && matchCategory
-  })
+  const filtered = items
 
   return (
     <div
@@ -85,7 +82,7 @@ const MarketPlace = () => {
               />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1) }}
                 placeholder="Search items..."
                 className={`w-full pl-10 pr-4 py-2 rounded-lg border text-sm ${
                   isDark
@@ -113,7 +110,7 @@ const MarketPlace = () => {
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
-              onClick={() => setCategory(cat)}
+              onClick={() => { setCategory(cat); setPage(1) }}
               className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm border transition ${
                 category === cat
                   ? "bg-blue-500/20 border-blue-400 text-blue-500"
@@ -137,44 +134,45 @@ const MarketPlace = () => {
             No items found
           </div>
         ) : (
+          <>
           <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((item, i) => (
-              <Link key={item._id} to={`/sell/${item._id}`}>
+              <Link key={item._id} to={`/sell/${item._id}`} className="group block h-full">
                 <motion.div
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
                   whileHover={{ y: -6 }}
-                  className={`rounded-2xl border overflow-hidden backdrop-blur-xl shadow cursor-pointer ${
+                  className={`flex h-full flex-col rounded-2xl border overflow-hidden backdrop-blur-xl shadow cursor-pointer ${
                     isDark
-                      ? "border-blue-500/20 bg-white/5"
-                      : "border-slate-200 bg-white"
+                      ? "border-blue-500/20 bg-white/5 hover:shadow-blue-500/20"
+                      : "border-slate-200 bg-white hover:shadow-slate-300/50"
                   }`}
                 >
-                  {/* IMAGE */}
-                  <div className={isDark ? "h-48 bg-slate-800" : "h-48 bg-slate-100"}>
-                    {item.images?.[0] ? (
-                      <img loading="lazy" decoding="async"
-                        src={item.images[0]}
-                        alt={item.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className={isDark ? "w-full h-full flex items-center justify-center text-blue-300/30" : "w-full h-full flex items-center justify-center text-slate-400"}>
-                        <ShoppingBag className="w-16 h-16" />
-                      </div>
-                    )}
+                  {/* IMAGE — always visible, real-photo fallback */}
+                  <div className={`relative h-52 shrink-0 overflow-hidden ${isDark ? "bg-slate-800" : "bg-slate-100"}`}>
+                    <ItemImage
+                      src={item.images?.[0]}
+                      alt={item.title}
+                      title={item.title}
+                      category={item.category}
+                      description={item.description}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-3 left-3 rounded-full bg-slate-950/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                      {item.condition || item.category || "other"}
+                    </span>
                   </div>
 
                   {/* BODY */}
-                  <div className="p-4 space-y-3">
-                    <h3 className={isDark ? "font-semibold text-white" : "font-semibold text-slate-900"}>
+                  <div className="flex flex-1 flex-col gap-2 p-4">
+                    <h3 className={`line-clamp-1 font-semibold ${isDark ? "text-white" : "text-slate-900"}`}>
                       {item.title}
                     </h3>
 
                     <div className={isDark ? "flex items-center gap-1 text-xs text-blue-300/70" : "flex items-center gap-1 text-xs text-slate-500"}>
                       <Tag className="w-3.5 h-3.5" />
-                      {item.category}
+                      {item.category || "other"}
                     </div>
 
                     <div className="flex items-center gap-1 text-lg font-bold text-green-500">
@@ -184,10 +182,10 @@ const MarketPlace = () => {
 
                     <div className={isDark ? "flex items-center gap-2 text-xs text-blue-200/70" : "flex items-center gap-2 text-xs text-slate-500"}>
                       <User className="w-3.5 h-3.5" />
-                      {item.seller?.name}
+                      {item.seller?.name || "Student"}
                     </div>
 
-                    <div className="w-full py-2 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-sm font-medium shadow text-center">
+                    <div className="mt-auto w-full py-2 pt-2 text-center text-sm font-medium text-white shadow rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600">
                       View Details
                     </div>
                   </div>
@@ -195,6 +193,28 @@ const MarketPlace = () => {
               </Link>
             ))}
           </div>
+          {pages > 1 && (
+            <div className="mt-10 flex items-center justify-center gap-3 text-sm">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                className="rounded-lg border border-blue-500/30 px-4 py-2 font-medium transition hover:bg-white/5 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="opacity-70">
+                Page {page} of {pages} · {total} items
+              </span>
+              <button
+                onClick={() => setPage((p) => Math.min(pages, p + 1))}
+                disabled={page >= pages}
+                className="rounded-lg border border-blue-500/30 px-4 py-2 font-medium transition hover:bg-white/5 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
+          </>
         )}
       </div>
     </div>

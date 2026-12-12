@@ -1,5 +1,5 @@
 import axios from "axios"
-import { setUserData } from "../redux/userSlice";
+import { setUserData, setAuthChecked } from "../redux/userSlice";
 import { setItems } from "../redux/itemSlice";
 import { setClaims, setMyClaims } from "../redux/claimSlice";
 
@@ -23,12 +23,16 @@ axios.defaults.withCredentials = true;
 export const getCurrentuser =async(dispatch)=>{
     try {
         const res =await axios.get(`${serverUrl}/api/user/current`,{withCredentials:true});
-    
+
         dispatch(setUserData(res.data.user))
-        
+
     } catch (error) {
-        console.log(error);
-        
+        // 401 simply means "not signed in" — ProtectedRoute uses authChecked.
+        if (error.response?.status !== 401) {
+            console.error("Failed to fetch current user:", error.message);
+        }
+        dispatch(setAuthChecked(true));
+
     }
 
 }
@@ -79,8 +83,7 @@ export const generateNotes = async (payload) => {
       payload,
       { withCredentials: true }
     );
-    console.log(data);
-    
+
     return data;
   } catch (error) {
     return {
@@ -91,12 +94,23 @@ export const generateNotes = async (payload) => {
 };
 
 
-export const fetchItems = async (dispatch) => {
+export const fetchItems = async (dispatch, filters = {}) => {
   try {
-    const res = await axios.get(`${serverUrl}/api/item/getAll`, {
+    const params = new URLSearchParams()
+    if (filters.type && filters.type !== "all") params.append("type", filters.type)
+    if (filters.category && filters.category !== "all") params.append("category", filters.category)
+    if (filters.status && filters.status !== "all") params.append("status", filters.status)
+    if (filters.search) params.append("search", filters.search)
+    if (filters.page) params.append("page", filters.page)
+    if (filters.limit) params.append("limit", filters.limit)
+    const query = params.toString()
+    const res = await axios.get(`${serverUrl}/api/item/getAll${query ? `?${query}` : ""}`, {
       withCredentials: true,
     })
-    dispatch(setItems(res.data.items || []))
+    // dispatch is optional: Home-page sections pass null to fetch into
+    // local state without overwriting the shared Redux lists.
+    if (dispatch) dispatch(setItems(res.data))
+    return res.data
   } catch (err) {
     console.error("Fetch items failed", err)
   }
@@ -157,13 +171,22 @@ export const fetchMarketplaceItems = async (dispatch, filters = {}) => {
     if (filters.status) {
       params.append("status", filters.status)
     }
+    if (filters.page) {
+      params.append("page", filters.page)
+    }
+    if (filters.limit) {
+      params.append("limit", filters.limit)
+    }
 
     const res = await axios.get(`${serverUrl}/api/marketplace?${params.toString()}`, {
       withCredentials: true,
     })
-    
-    const { setMarketplaceItems } = await import("../redux/marketplaceSlice")
-    dispatch(setMarketplaceItems(res.data.items || []))
+
+    // dispatch is optional: Home-page sections pass null for local state.
+    if (dispatch) {
+      const { setMarketplaceItems } = await import("../redux/marketplaceSlice")
+      dispatch(setMarketplaceItems(res.data))
+    }
     return res.data
   } catch (err) {
     console.error("Fetch marketplace items failed", err)

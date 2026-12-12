@@ -1,10 +1,12 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useTheme } from "../context/ThemeContext";
 
 const JoinCTA = () => {
   const { isDark } = useTheme();
+  const { userData } = useSelector((state) => state.user);
 
   return (
     <section
@@ -68,25 +70,46 @@ const JoinCTA = () => {
               make their campus life better. Start your journey today!
             </p>
 
-            {/* BUTTON */}
-            <Link to="/register">
-              <motion.button
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.95 }}
-                className={`relative px-6 py-3 sm:px-8 sm:py-4 rounded-xl font-semibold text-base sm:text-lg text-white bg-gradient-to-r from-blue-500 to-indigo-600 overflow-hidden ${
-                  isDark
-                    ? "shadow-lg shadow-blue-500/30"
-                    : "shadow-lg shadow-blue-500/20"
-                }`}
-              >
-                <span className="relative z-10">
-                  Join CampusLoop Today
-                </span>
+            {/* BUTTON — action-oriented for signed-in users */}
+            {userData ? (
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  to="/lost-found/add"
+                  className="rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-6 py-3 font-semibold text-white shadow-lg transition hover:scale-105 sm:px-8 sm:py-4 sm:text-lg"
+                >
+                  Post a Lost Item
+                </Link>
+                <Link
+                  to="/market"
+                  className={`rounded-xl border px-6 py-3 font-semibold transition hover:scale-105 sm:px-8 sm:py-4 sm:text-lg ${
+                    isDark
+                      ? "border-blue-500/40 text-blue-200 hover:bg-white/5"
+                      : "border-blue-200 text-blue-700 hover:bg-blue-50"
+                  }`}
+                >
+                  Browse Marketplace
+                </Link>
+              </div>
+            ) : (
+              <Link to="/register">
+                <motion.button
+                  whileHover={{ scale: 1.06 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`relative px-6 py-3 sm:px-8 sm:py-4 rounded-xl font-semibold text-base sm:text-lg text-white bg-gradient-to-r from-blue-500 to-indigo-600 overflow-hidden ${
+                    isDark
+                      ? "shadow-lg shadow-blue-500/30"
+                      : "shadow-lg shadow-blue-500/20"
+                  }`}
+                >
+                  <span className="relative z-10">
+                    Join CampusLoop Today
+                  </span>
 
-                {/* BUTTON GLOW */}
-                <span className="absolute inset-0 bg-gradient-to-r from-blue-400/40 to-indigo-500/40 opacity-0 hover:opacity-100 transition duration-300 blur-xl" />
-              </motion.button>
-            </Link>
+                  {/* BUTTON GLOW */}
+                  <span className="absolute inset-0 bg-gradient-to-r from-blue-400/40 to-indigo-500/40 opacity-0 hover:opacity-100 transition duration-300 blur-xl" />
+                </motion.button>
+              </Link>
+            )}
           </div>
         </div>
       </motion.div>

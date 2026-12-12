@@ -116,6 +116,15 @@ Return strictly JSON:
 };
 
 export const generateQuestion = async (req, res) => {
+  let creditsDeducted = false;
+  const refundCredits = async () => {
+    if (!creditsDeducted) return;
+    creditsDeducted = false;
+    await UserModel.findByIdAndUpdate(req.userId, {
+      $inc: { credits: 50 },
+      $set: { isCreditAvailable: true },
+    }).catch((e) => console.error("Interview credit refund failed:", e.message));
+  };
   try {
     const { role, experience, mode, resumeText, projects, skills } = req.body;
     const normalizedRole = role?.trim();
@@ -136,19 +145,26 @@ export const generateQuestion = async (req, res) => {
       });
     }
 
-    const user = await UserModel.findById(userId);
+    // Atomically deduct 50 credits before the AI call so parallel
+    // requests cannot spend the same credits twice.
+    const user = await UserModel.findOneAndUpdate(
+      { _id: userId, credits: { $gte: 50 } },
+      { $inc: { credits: -50 } },
+      { new: true }
+    );
 
     if (!user) {
-      return res.status(404).json({
-        message: "User not found.",
-      });
-    }
-
-    if (user.credits < 50) {
+      const existing = await UserModel.findById(userId).select("credits");
+      if (!existing) {
+        return res.status(404).json({
+          message: "User not found.",
+        });
+      }
       return res.status(400).json({
         message: "Not enough credits. Minimum 50 required.",
       });
     }
+    creditsDeducted = true;
 
     const projectText = Array.isArray(projects) && projects.length ? projects.join(", ") : "None";
     const skillsText = Array.isArray(skills) && skills.length ? skills.join(", ") : "None";
@@ -210,6 +226,7 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
 
     const aiResponse = await askAi(messages);
     if(!aiResponse || !aiResponse.trim()){
+      await refundCredits();
       return res.status(500).json({message :"AI returned empty response"});
     }
 
@@ -220,6 +237,7 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
       .slice(0,5);
 
     if (questionArray.length === 0) {
+      await refundCredits();
       return res.status(500).json({
         message:"AI failed to generate questions."
       });
@@ -238,8 +256,11 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
       })),
     });
 
-    user.credits -= 50;
-    await user.save();
+    // Credits were already deducted atomically before the AI call.
+    creditsDeducted = false;
+    if (user.credits <= 0) {
+      await UserModel.findByIdAndUpdate(userId, { $set: { isCreditAvailable: false } });
+    }
 
     return res.status(201).json({
       message: "Questions generated successfully.",
@@ -248,10 +269,10 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
     });
 
   } catch (error) {
+    await refundCredits();
     console.error("Generate Question Error:", error);
     return res.status(500).json({
       message: "Failed to generate interview questions",
-      error: error.message,
     });
   }
   

@@ -2,6 +2,7 @@ import React from "react"
 import { Link } from "react-router-dom"
 import { Mail, MapPin, Phone, Instagram, Twitter, Linkedin } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
+import Logo from "./Logo"
 
 const Footer = () => {
   const { isDark } = useTheme()
@@ -29,17 +30,8 @@ const Footer = () => {
 
           {/* BRAND */}
           <div>
-            <div className="flex items-center gap-3 mb-4">
-              <span className="w-11 h-11 rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shadow-lg shadow-blue-500/30 shrink-0">
-                CL
-              </span>
-              <span
-                className={`text-xl font-semibold ${
-                  isDark ? "text-white" : "text-slate-900"
-                }`}
-              >
-                Campus<span className="text-blue-500">Loop</span>
-              </span>
+            <div className="mb-4">
+              <Logo markSize={44} textClassName="text-xl" showTagline />
             </div>
 
             <p

@@ -12,10 +12,15 @@ const userSchema = new mongoose.Schema({
     },
     password:{
         type:String,
-        default: null
-       
+        default: null,
+        // Never returned by queries unless explicitly requested with .select("+password")
+        select: false
     },
     ProfileImage:{
+        type:String,
+        default:""
+    },
+    CoverImage:{
         type:String,
         default:""
     },

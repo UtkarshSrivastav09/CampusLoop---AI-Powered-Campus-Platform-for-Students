@@ -11,8 +11,11 @@ import {
   GraduationCap,
   MessageCircle,
   Sun,
-  Moon, Package, ShoppingBag, AlertCircle, Briefcase 
+  Moon, Package, ShoppingBag, AlertCircle, Briefcase,
+  ChevronDown, ChevronRight, User, LogOut, ClipboardList, FileText,
+  History, Tag, Coins, BadgeCheck, Sparkles
 } from "lucide-react";
+import Logo, { LogoMark } from "./Logo";
 
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
@@ -58,7 +61,7 @@ const Navbar = () => {
   const notiRef = useRef(null);
   const [noti, setNoti] = useState(false);
   const [currentNot, setCurrentNoti] = useState("new Lost item");
-  const { items, loading } = useSelector((state) => state.marketplace)
+  const { items } = useSelector((state) => state.marketplace)
   const { itemData } = useSelector((state) => state.item)
   const { userData } = useSelector((state) => state.user);
 
@@ -97,9 +100,27 @@ const Navbar = () => {
         setNoti(false);
       }
     };
+    const onKey = (e) => {
+      if (e.key === "Escape") { setShowProfile(false); setNoti(false); }
+    };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
+
+  /* Close menus whenever the route changes. Adjusting state during
+     render (React's recommended pattern for derived state) avoids the
+     cascading-render warning from setState inside an effect. */
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
+    setShowProfile(false);
+    setNoti(false);
+    setIsOpen(false);
+  }
 
   const navItems = [
     { name: "Home", path: "/", icon: Home },
@@ -112,8 +133,23 @@ const Navbar = () => {
 
   const firstLetter = userData?.name?.charAt(0)?.toUpperCase() || "U";
 
+  /* profile dropdown data */
+  const mySellCount = items?.filter((i) => i.seller?._id === userData?._id).length || 0;
+  const myPostCount = itemData?.filter((i) => i.postedBy?._id === userData?._id).length || 0;
+  const credits = userData?.credits ?? 0;
+  const completeness = [userData?.name, userData?.email, userData?.phone, userData?.ProfileImage, userData?.CoverImage]
+    .filter(Boolean).length * 20;
+
+  const profileLinks = [
+    { to: "/profile", icon: User, tint: "bg-blue-500/15 text-blue-500", label: "My Profile", desc: "Photo, phone & details" },
+    { to: "/item/myclaim", icon: ClipboardList, tint: "bg-emerald-500/15 text-emerald-500", label: "My Claims", desc: "Items you claimed back" },
+    { to: "/item/claim-request", icon: Bell, tint: "bg-amber-500/15 text-amber-500", label: "Claim Requests", desc: "Requests on your posts" },
+    { to: "/all-sell-items", icon: Tag, tint: "bg-violet-500/15 text-violet-500", label: "My Listings", desc: "Your marketplace items" },
+    { to: "/notes/history", icon: FileText, tint: "bg-cyan-500/15 text-cyan-500", label: "Notes History", desc: "AI notes you generated" },
+    { to: "/ai-interview/history", icon: History, tint: "bg-indigo-500/15 text-indigo-500", label: "Interview History", desc: "Past mock interviews" },
+  ];
+
   /* ---------- THEME COLORS ---------- */
-  const logoMain = isDark ? "text-white" : "text-slate-800";
   const iconColor = isDark
     ? "text-gray-300 hover:text-blue-300"
     : "text-gray-600 hover:text-blue-600";
@@ -139,17 +175,11 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shadow-lg shadow-blue-500/30 shrink-0">
-              CL
-            </span>
-            <span className="text-lg md:text-xl font-bold">
-              <span className={logoMain}>Campus</span>
-              <span className="bg-linear-to-r from-blue-500 via-blue-400 to-indigo-500 bg-clip-text text-transparent">
-                Loop
-              </span>
-            </span>
-          </Link>
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 400, damping: 20 }}>
+            <Link to="/" aria-label="CampusLoop home" className="flex items-center">
+              <Logo markSize={40} showTagline={false} />
+            </Link>
+          </motion.div>
 
           {/* DESKTOP NAV */}
           <div className="hidden lg:flex items-center gap-8">
@@ -371,80 +401,176 @@ const Navbar = () => {
 )}
             </div>
 
-            {/* USER */}
+            {/* USER — interactive profile */}
             {userData ? (
               <div className="relative" ref={profileRef}>
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 22 }}
                   onClick={() => setShowProfile(!showProfile)}
-                  className="w-9 h-9 rounded-full overflow-hidden bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold"
+                  aria-haspopup="menu"
+                  aria-expanded={showProfile}
+                  aria-label="Open profile menu"
+                  className={`group flex items-center gap-2 rounded-full p-1 pr-1 sm:pr-2.5 transition ${showProfile ? (isDark ? "bg-white/10" : "bg-slate-900/5") : ""} ${hoverBg}`}
                 >
-                  {userData.ProfileImage ? (
-                    <img loading="lazy" decoding="async"
-                      src={userData.ProfileImage}
-                      alt="profile"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    firstLetter
-                  )}
-                </button>
+                  <span className="relative shrink-0 rounded-full bg-linear-to-br from-cyan-400 via-blue-500 to-violet-500 p-[2px] shadow-lg shadow-blue-500/30">
+                    <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-blue-500 to-indigo-600 text-sm font-bold text-white">
+                      {userData.ProfileImage ? (
+                        <img loading="lazy" decoding="async"
+                          src={userData.ProfileImage}
+                          alt={userData.name || "profile"}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        firstLetter
+                      )}
+                    </span>
+                    <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-950">
+                      <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/60" />
+                    </span>
+                  </span>
+                  <span className="hidden max-w-[9rem] text-left leading-tight md:block">
+                    <span className={`block truncate text-sm font-semibold ${isDark ? "text-white" : "text-slate-800"}`}>
+                      {userData.name || "Student"}
+                    </span>
+                    <span className={`block truncate text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+                      {userData.email}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    size={16}
+                    className={`shrink-0 transition-transform duration-300 ${showProfile ? "rotate-180" : ""} ${iconColor}`}
+                  />
+                </motion.button>
 
                 <AnimatePresence>
                   {showProfile && (
                     <motion.div
-                      initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                      className={`absolute right-0 mt-3 w-44 backdrop-blur-xl border rounded-xl shadow-xl overflow-hidden ${dropdownBg}`}
+                      role="menu"
+                      initial={{ opacity: 0, y: -18, x: 24, scale: 0.94 }}
+                      animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -12, x: 16, scale: 0.96 }}
+                      transition={{ type: "spring", stiffness: 380, damping: 28, mass: 0.8 }}
+                      style={{ transformOrigin: "top right" }}
+                      className={`absolute right-0 z-50 mt-3 flex max-h-[calc(100dvh-5.25rem)] w-80 max-w-[calc(100vw-1.5rem)] origin-top-right flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-blue-950/25 backdrop-blur-xl ${dropdownBg}`}
                     >
-                      <Link
-                        to="/profile"
-                        onClick={() => setShowProfile(false)}
-                        className={`block px-4 py-2 text-sm ${dropdownHover}`}
-                      >
-                        Profile
-                      </Link>
+                      {/* header */}
+                      <div className="relative shrink-0 overflow-hidden bg-linear-to-br from-blue-600 via-indigo-600 to-violet-600 px-4 pt-4 pb-3 text-white">
+                        <div className="pointer-events-none absolute -top-10 -right-6 h-28 w-28 rounded-full border border-white/20" />
+                        <div className="pointer-events-none absolute -right-2 -bottom-8 opacity-20">
+                          <LogoMark size={84} />
+                        </div>
+                        <div className="relative flex items-center gap-3">
+                          <span className="relative shrink-0 rounded-full bg-white/25 p-[2px]">
+                            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-blue-500 text-lg font-bold">
+                              {userData.ProfileImage ? (
+                                <img loading="lazy" decoding="async" src={userData.ProfileImage} alt="" className="h-full w-full object-cover" />
+                              ) : (
+                                firstLetter
+                              )}
+                            </span>
+                            <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-blue-600" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="flex items-center gap-1.5 font-semibold">
+                              <span className="truncate">{userData.name || "Student"}</span>
+                              <BadgeCheck size={16} className="shrink-0 text-cyan-300" />
+                            </p>
+                            <p className="truncate text-xs text-blue-100/85">{userData.email}</p>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium">
+                                <Sparkles size={11} /> {completeness}% complete
+                              </span>
+                              <button
+                                onClick={() => { setShowProfile(false); navigate("/pricing"); }}
+                                className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-2 py-0.5 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-300"
+                              >
+                                <Coins size={11} /> {credits} credits
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${completeness}%` }}
+                            transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
+                            className="h-full rounded-full bg-linear-to-r from-cyan-300 to-emerald-300"
+                          />
+                        </div>
+                      </div>
 
-                      <Link
-                        to="/item/myclaim"
-                        onClick={() => setShowProfile(false)}
-                        className={`block px-4 py-2 text-sm ${dropdownHover}`}
-                      >
-                        My Claims
-                      </Link>
+                      {/* quick stats */}
+                      <div className={`grid shrink-0 grid-cols-3 border-b ${isDark ? "border-white/10" : "border-slate-200/80"}`}>
+                        {[
+                          { value: mySellCount, label: "My listings", to: "/all-sell-items" },
+                          { value: myPostCount, label: "Lost/Found", to: "/all-lost-found-items" },
+                          { value: credits, label: "Credits", to: "/pricing" },
+                        ].map((s) => (
+                          <button
+                            key={s.label}
+                            onClick={() => { setShowProfile(false); navigate(s.to); }}
+                            className={`group px-2 py-2.5 text-center transition ${dropdownHover}`}
+                          >
+                            <span className="block text-base font-bold text-blue-500 group-hover:scale-110 transition-transform">{s.value}</span>
+                            <span className="block text-[11px] opacity-70">{s.label}</span>
+                          </button>
+                        ))}
+                      </div>
 
-                      <Link
-                        to="/item/claim-request"
-                        onClick={() => setShowProfile(false)}
-                        className={`block px-4 py-2 text-sm ${dropdownHover}`}
-                      >
-                        Claim Requests
-                      </Link>
+                      {/* links — scrolls inside the box when the viewport is short */}
+                      <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+                        {profileLinks.map((link, i) => {
+                          const Icon = link.icon;
+                          return (
+                            <motion.div
+                              key={link.to}
+                              initial={{ opacity: 0, x: 36 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ type: "spring", stiffness: 420, damping: 30, delay: 0.05 + i * 0.055 }}
+                            >
+                              <Link
+                                to={link.to}
+                                onClick={() => setShowProfile(false)}
+                                className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${dropdownHover}`}
+                              >
+                                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-110 group-hover:-rotate-3 ${link.tint}`}>
+                                  <Icon size={17} />
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-sm font-medium">{link.label}</span>
+                                  <span className="block truncate text-[11px] opacity-60">{link.desc}</span>
+                                </span>
+                                <ChevronRight size={15} className="-translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-70" />
+                              </Link>
+                            </motion.div>
+                          );
+                        })}
 
-                      <Link
-                        to="/notes/history"
-                        onClick={() => setShowProfile(false)}
-                        className={`block px-4 py-2 text-sm ${dropdownHover}`}
-                      >
-                        Notes History
-                      </Link>
-
-                      <Link
-                        to="/ai-interview/history"
-                        onClick={() => setShowProfile(false)}
-                        className={`block px-4 py-2 text-sm ${dropdownHover}`}
-                      >
-                        Interview History
-                      </Link>
+                        <button
+                          onClick={toggleTheme}
+                          className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${dropdownHover}`}
+                        >
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-110 ${isDark ? "bg-amber-500/15 text-amber-400" : "bg-indigo-500/15 text-indigo-500"}`}>
+                            {isDark ? <Sun size={17} /> : <Moon size={17} />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-medium">{isDark ? "Light mode" : "Dark mode"}</span>
+                            <span className="block text-[11px] opacity-60">Switch the look</span>
+                          </span>
+                          <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${isDark ? "bg-blue-500" : "bg-slate-300"}`}>
+                            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${isDark ? "left-[18px]" : "left-0.5"}`} />
+                          </span>
+                        </button>
+                      </nav>
 
                       <button
-                        onClick={() => {
-                          setShowProfile(false)
-                          handleLogout()
-                        }}
-                        className="w-full text-left px-4 py-2 text-sm bg-red-500/10 text-red-500 hover:bg-red-500/20 border-t border-red-500/20"
+                        onClick={() => { setShowProfile(false); handleLogout(); }}
+                        className="flex w-full shrink-0 items-center gap-3 border-t border-red-500/20 bg-red-500/10 px-5 py-3 text-sm font-medium text-red-500 transition hover:bg-red-500/20"
                       >
-                        Logout
+                        <LogOut size={16} /> Logout
+                        <span className="ml-auto text-[11px] opacity-70">See you soon</span>
                       </button>
                     </motion.div>
                   )}
@@ -507,44 +633,61 @@ const Navbar = () => {
                 <>
                   <div className={`pt-3 mt-3 border-t ${isDark ? "border-blue-500/20" : "border-blue-200/40"}`} />
 
+                  {/* mobile profile card */}
                   <Link
                     to="/profile"
                     onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-2 ${
-                      isDark
-                        ? "text-gray-300 hover:text-blue-300"
-                        : "text-gray-600 hover:text-blue-600"
-                    }`}
+                    className={`flex items-center gap-3 rounded-2xl p-3 transition ${isDark ? "bg-white/5 hover:bg-white/10" : "bg-blue-50 hover:bg-blue-100/70"}`}
                   >
-                    <Home size={16} />
-                    Profile
+                    <span className="relative shrink-0 rounded-full bg-linear-to-br from-cyan-400 via-blue-500 to-violet-500 p-[2px]">
+                      <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-blue-500 font-bold text-white">
+                        {userData.ProfileImage ? (
+                          <img loading="lazy" decoding="async" src={userData.ProfileImage} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          firstLetter
+                        )}
+                      </span>
+                      <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-950" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={`flex items-center gap-1.5 font-semibold ${isDark ? "text-white" : "text-slate-800"}`}>
+                        <span className="truncate">{userData.name || "Student"}</span>
+                        <BadgeCheck size={15} className="shrink-0 text-blue-500" />
+                      </span>
+                      <span className={`block truncate text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>{userData.email}</span>
+                      <span className="mt-1 flex gap-1.5">
+                        <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[11px] font-medium text-blue-500">{completeness}% complete</span>
+                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-500">{credits} credits</span>
+                      </span>
+                    </span>
+                    <ChevronRight size={17} className="shrink-0 text-blue-500" />
                   </Link>
 
-                  <Link
-                    to="/notes/history"
-                    onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-2 ${
-                      isDark
-                        ? "text-gray-300 hover:text-blue-300"
-                        : "text-gray-600 hover:text-blue-600"
-                    }`}
-                  >
-                    <BookOpen size={16} />
-                    Notes History
-                  </Link>
+                  {profileLinks.slice(1).map((link) => {
+                    const Icon = link.icon;
+                    return (
+                      <Link
+                        key={link.to}
+                        to={link.to}
+                        onClick={() => setIsOpen(false)}
+                        className={`flex items-center gap-2 ${
+                          isDark
+                            ? "text-gray-300 hover:text-blue-300"
+                            : "text-gray-600 hover:text-blue-600"
+                        }`}
+                      >
+                        <Icon size={16} />
+                        {link.label}
+                      </Link>
+                    );
+                  })}
 
-                  <Link
-                    to="/ai-interview/history"
-                    onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-2 ${
-                      isDark
-                        ? "text-gray-300 hover:text-blue-300"
-                        : "text-gray-600 hover:text-blue-600"
-                    }`}
+                  <button
+                    onClick={() => { setIsOpen(false); handleLogout(); }}
+                    className="flex items-center gap-2 text-red-500 hover:text-red-400"
                   >
-                    <Briefcase size={16} />
-                    Interview History
-                  </Link>
+                    <LogOut size={16} /> Logout
+                  </button>
                 </>
               )}
 

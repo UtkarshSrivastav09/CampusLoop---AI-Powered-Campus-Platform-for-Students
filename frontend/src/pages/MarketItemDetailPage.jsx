@@ -18,6 +18,7 @@ import {
 import { fetchMarketplaceItemById } from "../servers/api"
 import toast from "react-hot-toast"
 import { useTheme } from "../context/ThemeContext"
+import ItemImage from "../components/ItemImage"
 import { useSelector, useDispatch } from "react-redux"
 import { setSelectedUser } from "../redux/messageSlice"
 
@@ -39,8 +40,7 @@ const MarketItemDetailPage = () => {
         setLoading(true)
         const data = await fetchMarketplaceItemById(id)
         setItem(data.item)
-        console.log("marketitem->",item);
-        
+
         setRelatedItems(data.relatedItems || [])
       } catch {
         toast.error("Failed to load item")
@@ -118,19 +118,14 @@ const MarketItemDetailPage = () => {
                   : "border-slate-200 bg-white"
               }`}
             >
-              {item.images?.length ? (
-                <img loading="lazy" decoding="async"
-                  src={item.images[selectedImage]}
-                  alt={item.title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className={isDark
-                  ? "w-full h-full flex items-center justify-center text-blue-300/30"
-                  : "w-full h-full flex items-center justify-center text-slate-400"}>
-                  <ShoppingBag className="w-24 h-24" />
-                </div>
-              )}
+              <ItemImage
+                src={item.images?.[selectedImage]}
+                alt={item.title}
+                title={item.title}
+                category={item.category}
+                description={item.description}
+                className="w-full h-full object-cover"
+              />
             </motion.div>
 
             {item.images?.length > 1 && (
@@ -147,7 +142,7 @@ const MarketItemDetailPage = () => {
                         : "border-slate-200"
                     }`}
                   >
-                    <img loading="lazy" decoding="async" src={img} alt="" className="w-full h-full object-cover"/>
+                    <ItemImage src={img} alt={item.title} title={item.title} category={item.category} className="w-full h-full object-cover"/>
                   </button>
                 ))}
               </div>
@@ -291,14 +286,8 @@ const MarketItemDetailPage = () => {
                       ? "border-blue-500/20 bg-white/5"
                       : "border-slate-200 bg-white"
                   }`}>
-                  <div className={isDark ? "h-40 bg-slate-800" : "h-40 bg-slate-100"}>
-                    {rel.images?.[0] ? (
-                      <img loading="lazy" decoding="async" src={rel.images[0]} alt="" className="w-full h-full object-cover"/>
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-slate-400">
-                        <ShoppingBag className="w-12 h-12"/>
-                      </div>
-                    )}
+                  <div className={`h-44 overflow-hidden ${isDark ? "bg-slate-800" : "bg-slate-100"}`}>
+                    <ItemImage src={rel.images?.[0]} alt={rel.title} title={rel.title} category={rel.category} description={rel.description} className="w-full h-full object-cover"/>
                   </div>
 
                   <div className="p-4 space-y-2">

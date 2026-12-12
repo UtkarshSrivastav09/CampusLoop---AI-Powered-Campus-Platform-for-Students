@@ -1,8 +1,8 @@
 import React, { useState, useRef } from "react"
-import { FaEye, FaEyeSlash, FaGoogle } from "react-icons/fa"
-import { Link, useNavigate } from "react-router-dom"
-import { motion } from "framer-motion"
+import { FaEye, FaEyeSlash } from "react-icons/fa"
+import { useNavigate } from "react-router-dom"
 import { signInWithPopup } from "firebase/auth"
+import { Mail, Lock, User, Phone } from "lucide-react"
 import { auth, provider } from "../utils/firebase"
 import toast from "react-hot-toast"
 import axios from "axios"
@@ -10,6 +10,7 @@ import { serverUrl } from "../main"
 import { useDispatch } from "react-redux"
 import { setUserData } from "../redux/userSlice"
 import { useTheme } from "../context/ThemeContext"
+import AuthLayout, { GoogleIcon } from "../components/AuthLayout"
 
 const GOOGLE_ERROR_MESSAGES = {
   "auth/popup-blocked":
@@ -55,20 +56,20 @@ const SignUp = () => {
   const [errors, setErrors] = useState({})
 
   /* ---------- THEME ---------- */
-  const pageBg = isDark
-    ? "bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950"
-    : "bg-gradient-to-br from-white via-blue-50 to-white"
+  const labelText = isDark ? "text-slate-300" : "text-slate-700"
 
-  const cardBg = isDark
-    ? "bg-white/5 border-blue-500/30 text-white"
-    : "bg-white border-slate-200 text-slate-900 shadow-xl"
+  const inputClass = (hasError, extra = "pr-4") =>
+    `w-full pl-11 ${extra} py-3 rounded-xl border transition-all duration-200 outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 ${
+      hasError
+        ? "border-red-500"
+        : isDark
+          ? "bg-slate-900/70 border-slate-700/70 text-white placeholder:text-slate-500 hover:border-slate-600"
+          : "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+    }`
 
-  const inputBg = isDark
-    ? "bg-slate-900/60 border-blue-500/30 text-white placeholder:text-blue-200/40"
-    : "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
-
-  const labelText = isDark ? "text-white" : "text-slate-700"
-  const subText = isDark ? "text-gray-300" : "text-slate-500"
+  const iconClass = `absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${
+    isDark ? "text-slate-500" : "text-slate-400"
+  }`
 
   /* ---------- INPUT ---------- */
   const handleChange = (e) => {
@@ -103,12 +104,14 @@ const SignUp = () => {
       setGoogleLoading(true)
       const response = await signInWithPopup(auth, provider)
       const { user } = response
+      // Send the Firebase ID token — the backend verifies it with
+      // firebase-admin and never trusts a plain client-sent email.
+      const idToken = await user.getIdToken()
 
       const res = await axios.post(
         `${serverUrl}/api/user/google-register`,
         {
-          name: user.displayName || user.email || "",
-          email: user.email || "",
+          idToken,
           phone: formData.phone || "",
         },
         { withCredentials: true }
@@ -125,174 +128,130 @@ const SignUp = () => {
     }
   }
 
-  /* ---------- ANIMATION ---------- */
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-  }
-
   return (
-    <div className={`min-h-screen flex items-center justify-center px-4 py-8 sm:py-10 ${pageBg}`}>
-      <div className="w-full max-w-md">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className={`backdrop-blur-xl rounded-2xl p-6 sm:p-8 border ${cardBg}`}
-        >
-          {/* HEADER */}
-          <motion.div variants={itemVariants} className="text-center mb-6 sm:mb-8">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
-              <span className="text-white text-lg sm:text-xl font-bold">CL</span>
-            </div>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Join CampusLoop and connect with your campus community."
+      panelTitle="Everything campus life. One loop."
+      panelText="Recover lost belongings, trade with classmates, generate smart notes, and prepare for interviews with AI — all in one place."
+      switchText="Already a member?"
+      switchLabel="Login"
+      switchTo="/login"
+    >
+      {/* FORM */}
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+        {/* NAME */}
+        <div>
+          <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
+            Full Name
+          </label>
+          <div className="relative">
+            <User className={`w-4.5 h-4.5 ${iconClass}`} />
+            <input
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              className={inputClass(false)}
+              placeholder="John Doe"
+            />
+          </div>
+        </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold mb-2">
-              Join CampusLoop
-            </h1>
-            <p className={`text-sm ${subText}`}>
-              Connect with your campus community
-            </p>
-          </motion.div>
+        {/* PHONE */}
+        <div>
+          <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
+            Phone Number
+          </label>
+          <div className="relative">
+            <Phone className={`w-4.5 h-4.5 ${iconClass}`} />
+            <input
+              ref={phoneInputRef}
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              className={inputClass(errors.phone)}
+              placeholder="+91XXXXXXXXXX"
+            />
+          </div>
+          {errors.phone && (
+            <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+          )}
+        </div>
 
-          {/* FORM */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* NAME */}
-            <motion.div variants={itemVariants}>
-              <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
-                Full Name
-              </label>
-              <input
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className={`w-full px-4 py-3 rounded-xl border ${inputBg}`}
-                placeholder="John Doe"
-              />
-            </motion.div>
+        {/* EMAIL */}
+        <div>
+          <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
+            Email
+          </label>
+          <div className="relative">
+            <Mail className={`w-4.5 h-4.5 ${iconClass}`} />
+            <input
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              className={inputClass(false)}
+              placeholder="you@email.com"
+            />
+          </div>
+        </div>
 
-            {/* PHONE */}
-            <motion.div variants={itemVariants}>
-              <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
-                Phone Number
-              </label>
-              <input
-                ref={phoneInputRef}
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className={`w-full px-4 py-3 rounded-xl border ${
-                  errors.phone ? "border-red-500" : inputBg
-                }`}
-                placeholder="+91XXXXXXXXXX"
-              />
-              {errors.phone && (
-                <p className="text-red-500 text-xs mt-1">
-                  {errors.phone}
-                </p>
-              )}
-            </motion.div>
-
-            {/* EMAIL */}
-            <motion.div variants={itemVariants}>
-              <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
-                Email
-              </label>
-              <input
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className={`w-full px-4 py-3 rounded-xl border ${inputBg}`}
-                placeholder="you@email.com"
-              />
-            </motion.div>
-
-            {/* PASSWORD */}
-            <motion.div variants={itemVariants}>
-              <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
-                Password
-              </label>
-
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-xl border pr-12 ${inputBg}`}
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className={`absolute right-4 top-1/2 -translate-y-1/2 ${
-                    isDark ? "text-white/60" : "text-slate-500"
-                  }`}
-                >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-              </div>
-            </motion.div>
-
-            {/* BUTTON */}
-            <motion.button
-              variants={itemVariants}
-              disabled={loading}
-              className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold py-3 rounded-xl mt-4"
-            >
-              {loading ? "Creating..." : "Create Account"}
-            </motion.button>
-          </form>
-
-          {/* DIVIDER */}
-          <div className="flex items-center my-6">
-            <div className={`flex-1 border-t ${isDark ? "border-blue-500/20" : "border-slate-300"}`} />
-            <span
-              className={`px-3 text-xs whitespace-nowrap ${
-                isDark ? "text-gray-400" : "text-slate-500"
+        {/* PASSWORD */}
+        <div>
+          <label className={`text-sm font-semibold mb-2 block ${labelText}`}>
+            Password
+          </label>
+          <div className="relative">
+            <Lock className={`w-4.5 h-4.5 ${iconClass}`} />
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className={inputClass(false, "pr-12")}
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className={`absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 hover:text-blue-500 transition ${
+                isDark ? "text-slate-400" : "text-slate-500"
               }`}
             >
-              OR CONTINUE WITH
-            </span>
-            <div className={`flex-1 border-t ${isDark ? "border-blue-500/20" : "border-slate-300"}`} />
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </button>
           </div>
+        </div>
 
-          {/* GOOGLE */}
-          <motion.button
-            variants={itemVariants}
-            type="button"
-            onClick={handleGoogleSignup}
-            disabled={loading || googleLoading}
-            className={`w-full border rounded-xl py-3 flex items-center justify-center gap-3 ${
-              isDark
-                ? "border-blue-500/30 text-white"
-                : "border-slate-300 text-slate-700"
-            }`}
-          >
-            <FaGoogle className="text-blue-400" />
-            {googleLoading ? "Connecting..." : "Continue with Google"}
-          </motion.button>
+        {/* BUTTON */}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full cursor-pointer bg-linear-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] active:translate-y-0 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none mt-1"
+        >
+          {loading ? "Creating..." : "Create Account"}
+        </button>
+      </form>
 
-          {/* LOGIN */}
-          <motion.p
-            variants={itemVariants}
-            className={`text-center text-sm mt-6 ${subText}`}
-          >
-            Already a member?{" "}
-            <Link to="/login" className="text-blue-500 font-semibold">
-              Login
-            </Link>
-          </motion.p>
-        </motion.div>
+      {/* DIVIDER */}
+      <div className="flex items-center my-6">
+        <div className={`flex-1 border-t ${isDark ? "border-slate-800" : "border-slate-200"}`} />
+        <span className={`px-3 text-xs tracking-wide whitespace-nowrap ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+          OR CONTINUE WITH
+        </span>
+        <div className={`flex-1 border-t ${isDark ? "border-slate-800" : "border-slate-200"}`} />
       </div>
-    </div>
+
+      {/* GOOGLE */}
+      <button
+        type="button"
+        onClick={handleGoogleSignup}
+        disabled={loading || googleLoading}
+        className="w-full cursor-pointer py-3 rounded-xl flex items-center justify-center gap-3 bg-white text-slate-700 font-medium border border-slate-300 shadow-sm hover:bg-slate-50 hover:shadow-md hover:border-blue-400 hover:-translate-y-0.5 active:scale-[0.99] active:translate-y-0 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none"
+      >
+        <GoogleIcon />
+        {googleLoading ? "Connecting..." : "Continue with Google"}
+      </button>
+    </AuthLayout>
   )
 }
 

@@ -3,7 +3,10 @@ import Note from "../models/Notes.Models.js";
 import UserModel from "../models/User.Models.js";
 import { generateGeminiResponse } from "../services/gemini.services.js";
 
+const NOTES_COST = 10;
+
 export const generateNotes = async (req, res) => {
+  let creditsDeducted = false;
   try {
     const {
       topic,
@@ -14,26 +17,29 @@ export const generateNotes = async (req, res) => {
       includeChart
     } = req.body;
 
-    // ✅ validation
     if (!topic) {
       return res.status(400).json({ message: "Topic is required" });
     }
 
-    // ✅ user check
-    const user = await UserModel.findById(req.userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
+    // ✅ Atomically deduct credits BEFORE the AI call. The $gte guard makes
+    // concurrent requests safe: two requests cannot spend the same credits.
+    const user = await UserModel.findOneAndUpdate(
+      { _id: req.userId, credits: { $gte: NOTES_COST } },
+      { $inc: { credits: -NOTES_COST } },
+      { new: true }
+    );
 
-    // ✅ credits check
-    if (user.credits < 10) {
-      user.isCreditAvailable = false;
-      await user.save();
+    if (!user) {
+      const existing = await UserModel.findById(req.userId).select("credits");
+      if (!existing) {
+        return res.status(404).json({ message: "User not found" });
+      }
       return res.status(403).json({
         message: "Not enough credits",
-        credits: user.credits
+        credits: existing.credits
       });
     }
+    creditsDeducted = true;
 
     // ✅ build AI prompt
     const prompt = buildPrompt({
@@ -60,23 +66,31 @@ export const generateNotes = async (req, res) => {
       content: aiResponse
     });
 
-    // ✅ attach note to user
-    user.notes.push(notes._id);
+    const updatedUser = await UserModel.findByIdAndUpdate(
+      user._id,
+      {
+        $push: { notes: notes._id },
+        $set: { isCreditAvailable: user.credits > 0 },
+      },
+      { new: true }
+    ).select("credits");
 
-    // ✅ deduct credits
-    user.credits -= 10;
-    if (user.credits <= 0) user.isCreditAvailable = false;
-
-    await user.save();
-
-    // ✅ success response
     return res.status(201).json({
       message: "Notes generated successfully",
       notes,
-      remainingCredits: user.credits
+      remainingCredits: updatedUser?.credits ?? user.credits
     });
 
   } catch (error) {
+    // Refund if we charged the user but generation failed.
+    if (creditsDeducted) {
+      await UserModel.findByIdAndUpdate(req.userId, {
+        $inc: { credits: NOTES_COST },
+        $set: { isCreditAvailable: true },
+      }).catch((refundError) =>
+        console.error("Credit refund failed:", refundError.message)
+      );
+    }
     console.error("Generate Notes Error:", error);
     return res.status(500).json({
       message: "Failed to generate notes"

@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "seed": "node seed/demoSeeder.js",
+    "test": "node scripts/smoke-test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -18,6 +20,9 @@
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "firebase-admin": "^13.10.0",
+    "helmet": "^8.3.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.1",
     "multer": "^2.0.2",
@@ -25,6 +30,7 @@
     "nodemon": "^3.1.11",
     "pdfjs-dist": "^5.5.207",
     "socket.io": "^4.8.3",
-    "stripe": "^20.3.1"
+    "stripe": "^20.3.1",
+    "zod": "^4.6.7"
   }
 }

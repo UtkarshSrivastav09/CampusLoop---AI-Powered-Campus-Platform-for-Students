@@ -9,6 +9,16 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Tailwind v4 buttons default to cursor:default — restore the hand
+   pointer so every button everywhere feels clickable on hover. */
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

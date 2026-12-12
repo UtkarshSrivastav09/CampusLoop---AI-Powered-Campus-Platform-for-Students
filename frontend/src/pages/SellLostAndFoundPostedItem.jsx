@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux"
 import { fetchItems, deleteItem, updateItem } from "../servers/api"
 import { useNavigate } from "react-router-dom"
 import { useTheme } from "../context/ThemeContext"
+import ItemImage from "../components/ItemImage"
 
 const SellLostAndFoundPostedItem = () => {
   const { isDark } = useTheme()
@@ -124,18 +125,16 @@ const SellLostAndFoundPostedItem = () => {
             >
               <div className="grid md:grid-cols-[220px_1fr]">
                 {/* IMAGE */}
-                <div className={isDark ? "h-48 md:h-full bg-slate-900/60" : "h-48 md:h-full bg-slate-100"}>
-                  {it?.images?.[0] ? (
-                    <img loading="lazy" decoding="async"
-                      src={it.images[0]}
-                      alt={it?.title || "item"}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className={`w-full h-full flex items-center justify-center text-sm ${subText}`}>
-                      No Image
-                    </div>
-                  )}
+                <div className={`relative overflow-hidden ${isDark ? "h-52 md:h-full bg-slate-900/60" : "h-52 md:h-full bg-slate-100"}`}>
+                  <ItemImage
+                    src={it?.images?.[0]}
+                    alt={it?.title || "item"}
+                    title={it?.title}
+                    category={it?.category}
+                    type={it?.type}
+                    description={it?.description}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
                 </div>
 
                 <div className="p-4 sm:p-5">

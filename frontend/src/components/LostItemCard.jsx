@@ -2,6 +2,7 @@ import React from "react"
 import { motion } from "framer-motion"
 import { MapPin, Clock } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
+import ItemImage from "./ItemImage"
 
 const LostItemCard = ({ item }) => {
   const { isDark } = useTheme()
@@ -17,13 +18,17 @@ const LostItemCard = ({ item }) => {
   return (
     <motion.div
       whileHover={{ y: -6 }}
-      className={`rounded-2xl overflow-hidden border backdrop-blur-xl shadow-lg transition ${cardBg}`}
+      className={`group h-full rounded-2xl overflow-hidden border backdrop-blur-xl shadow-lg transition ${cardBg}`}
     >
       {/* IMAGE */}
-      <div className="h-44 w-full overflow-hidden">
-        <img loading="lazy" decoding="async"
-          src={item.image}
+      <div className="h-52 w-full shrink-0 overflow-hidden">
+        <ItemImage
+          src={item.image || item.images?.[0]}
           alt={item.title}
+          title={item.title}
+          category={item.category}
+          type={item.type}
+          description={item.description}
           className="w-full h-full object-cover hover:scale-105 transition duration-500"
         />
       </div>
@@ -41,12 +46,15 @@ const LostItemCard = ({ item }) => {
 
         <div className={`flex items-center text-xs gap-2 ${text2}`}>
           <Clock size={14} />
-          {item.date}
+          {(item.date || item.createdAt)
+            ? new Date(item.date || item.createdAt).toLocaleDateString("en-IN")
+            : "-"}
         </div>
 
-        <button className="mt-4 w-full py-2 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-sm font-medium hover:scale-[1.02] transition">
+        {/* span (not button) so the card can safely sit inside a <Link> */}
+        <span className="mt-4 block w-full rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 py-2 text-center text-sm font-medium text-white transition group-hover:scale-[1.02]">
           View Details
-        </button>
+        </span>
       </div>
     </motion.div>
   )

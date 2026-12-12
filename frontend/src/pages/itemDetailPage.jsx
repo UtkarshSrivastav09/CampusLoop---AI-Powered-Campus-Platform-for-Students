@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { fetchItems } from "../servers/api"
 import { useTheme } from "../context/ThemeContext"
+import ItemImage from "../components/ItemImage"
 import { setSelectedUser } from "../redux/messageSlice"
 
 const ItemDetailPage = () => {
@@ -109,21 +110,15 @@ const ItemDetailPage = () => {
                   : "border-slate-200 bg-white"
               }`}
             >
-              {item.images?.[0] ? (
-                <img loading="lazy" decoding="async"
-                  src={item.images[0]}
-                  alt={item.title}
-                  className="w-full h-96 object-cover"
-                />
-              ) : (
-                <div
-                  className={`h-96 flex items-center justify-center ${
-                    isDark ? "text-blue-300/40" : "text-slate-400"
-                  }`}
-                >
-                  No Image
-                </div>
-              )}
+              <ItemImage
+                src={item.images?.[0]}
+                alt={item.title}
+                title={item.title}
+                category={item.category}
+                type={item.type}
+                description={item.description}
+                className="w-full h-96 object-cover"
+              />
             </div>
           </motion.div>
 
@@ -265,10 +260,8 @@ const ItemDetailPage = () => {
                       : "border-slate-200 bg-white"
                   }`}
                 >
-                  <div className={isDark ? "h-40 bg-slate-800" : "h-40 bg-slate-100"}>
-                    {r.images?.[0] && (
-                      <img loading="lazy" decoding="async" src={r.images[0]} alt={r.title} className="w-full h-full object-cover"/>
-                    )}
+                  <div className={`h-44 overflow-hidden ${isDark ? "bg-slate-800" : "bg-slate-100"}`}>
+                    <ItemImage src={r.images?.[0]} alt={r.title} title={r.title} category={r.category} type={r.type} description={r.description} className="w-full h-full object-cover"/>
                   </div>
 
                   <div className="p-3">

@@ -1,5 +1,6 @@
 import MarketplaceItem from "../models/MarketplaceItem.js"
 import uploadOnCloudinary from "../config/cloudinary.js"
+import { parsePagination, paginatedMeta } from "../utils/pagination.js"
 
 export const createMarketplaceItem = async (req, res) => {
   try {
@@ -75,18 +76,28 @@ export const getAllMarketplaceItems = async (req, res) => {
       filter.status = status
     }
 
-    if (search) {
-      filter.$text = { $search: search }
+    if (search?.trim()) {
+      // Substring search with user input escaped (never a raw regex).
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const rx = new RegExp(escaped, "i");
+      filter.$or = [{ title: rx }, { description: rx }];
     }
 
-    const items = await MarketplaceItem.find(filter)
-      .populate("seller", "name email phone")
-      .sort({ createdAt: -1 })
-      .lean()
+    const { page, limit, skip } = parsePagination(req.query)
+    const [items, total] = await Promise.all([
+      MarketplaceItem.find(filter)
+        .populate("seller", "name email phone")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      MarketplaceItem.countDocuments(filter),
+    ])
 
     return res.status(200).json({
       success: true,
       count: items.length,
+      ...paginatedMeta(total, page, limit),
       items,
     })
   } catch (error) {
@@ -97,6 +108,20 @@ export const getAllMarketplaceItems = async (req, res) => {
   }
 }
 
+
+/* ---------- GET MY ITEMS ---------- */
+export const getMyMarketplaceItems = async (req, res) => {
+  try {
+    const items = await MarketplaceItem.find({ seller: req.userId })
+      .populate("seller", "name email phone")
+      .sort({ createdAt: -1 })
+      .lean()
+    return res.status(200).json({ success: true, count: items.length, items })
+  } catch (error) {
+    console.error("Get my marketplace items error:", error)
+    return res.status(500).json({ message: "Failed to fetch your listings" })
+  }
+}
 
 /* ---------- GET SINGLE ITEM ---------- */
 export const getMarketplaceItemById = async (req, res) => {

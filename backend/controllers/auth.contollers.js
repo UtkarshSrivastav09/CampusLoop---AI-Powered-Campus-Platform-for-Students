@@ -1,6 +1,7 @@
 import { getToken } from "../config/token.js";
 import bcrypt from "bcrypt"
 import UserModel from "../models/User.Models.js";
+import { verifyFirebaseIdToken } from "../config/firebaseAdmin.js";
 
 const normalizeEmail = (email) =>
   typeof email === "string" ? email.trim().toLowerCase() : email;
@@ -23,7 +24,11 @@ const authCookieOptions = () => {
 const sendAuthResponse = async (res, user, status, message) => {
   const token = await getToken(user._id);
   res.cookie("token", token, authCookieOptions());
-  return res.status(status).json({ message, user });
+  // Never send the password hash (defense in depth on top of select:false).
+  const safeUser =
+    user && typeof user.toObject === "function" ? user.toObject() : { ...user };
+  delete safeUser.password;
+  return res.status(status).json({ message, user: safeUser });
 };
 
 // Google sign-in works from both Login and SignUp: find the user, or create
@@ -31,12 +36,21 @@ const sendAuthResponse = async (res, user, status, message) => {
 // GoogleRegister crashed on an undefined `phone` variable.)
 const handleGoogleAuth = async (req, res) => {
   try {
-    const { name, phone } = req.body || {};
-    const email = normalizeEmail(req.body?.email);
+    const { phone } = req.body || {};
+    // Accept the Firebase ID token from the body or an Authorization header.
+    const authHeader = req.headers?.authorization || "";
+    const idToken =
+      req.body?.idToken ||
+      (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null);
 
-    if (!email) {
-      return res.status(400).json({ message: "Email is required" });
+    if (!idToken) {
+      return res.status(401).json({ message: "Google sign-in token is required" });
     }
+
+    // Trust ONLY the token verified by Google — never a client-sent email.
+    const decoded = await verifyFirebaseIdToken(idToken);
+    const email = normalizeEmail(decoded.email);
+    const verifiedName = decoded.name || "";
 
     let user = await UserModel.findOne({ email });
     let status = 200;
@@ -44,7 +58,7 @@ const handleGoogleAuth = async (req, res) => {
     if (!user) {
       status = 201;
       user = await UserModel.create({
-        name: name?.trim() || email.split("@")[0],
+        name: verifiedName || email.split("@")[0],
         email,
         phone: phone || "",
       });
@@ -57,7 +71,10 @@ const handleGoogleAuth = async (req, res) => {
       status === 201 ? "Account created successfully" : "Login successful"
     );
   } catch (error) {
-    console.log(error);
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message });
+    }
+    console.error("Google login failed:", error.message);
     return res.status(500).json({ message: "Google login failed" });
   }
 };
@@ -112,7 +129,8 @@ export const login =async (req,res)=>{
       return res.status(400).json({ message: "Email and password are required" });
     }
 
-    let user = await UserModel.findOne({ email });
+    // password is select:false, so explicitly request it only for this check.
+    let user = await UserModel.findOne({ email }).select("+password");
 
     if (!user) {
       console.log(`Login attempt with non-existent email: ${email}`);

@@ -1,6 +1,6 @@
 import express from "express"
 import { isAuth } from "../middlewares/isAuth.js";
-import { upload } from "../middlewares/multer.js";
+import { uploadPdf } from "../middlewares/multer.js";
 import {
 	analyzeResume,
 	finishInterview,
@@ -12,7 +12,7 @@ import {
 
 
 const interviewRouter = express.Router();
-interviewRouter.post("/resume",isAuth,upload.single("resume"),analyzeResume)
+interviewRouter.post("/resume",isAuth,uploadPdf.single("resume"),analyzeResume)
 interviewRouter.post("/generate-questions",isAuth,generateQuestion)
 interviewRouter.post("/submit-answer",isAuth,submitAnswer)
 interviewRouter.post("/finish",isAuth,finishInterview)

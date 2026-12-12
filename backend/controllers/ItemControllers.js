@@ -2,6 +2,7 @@ import Item from "../models/Item.js";
 import User from "../models/User.Models.js";
 import ClaimedModel from "../models/claimed.models.js";
 import uploadOnCloudinary from "../config/cloudinary.js";
+import { parsePagination, paginatedMeta } from "../utils/pagination.js";
 
 export const createItem = async (req, res) => {
   try {
@@ -116,13 +117,34 @@ export const deleteItem = async (req, res) => {
 
 export const getAllItems = async (req, res) => {
   try {
-    const items = await Item.find()
-      .populate("postedBy", "name email phone ProfileImage")
-      .sort({ createdAt: -1 });
+    const { page, limit, skip } = parsePagination(req.query);
+    const filter = {};
+    const { type, category, status, search } = req.query;
+    if (type && type !== "all") filter.type = type;
+    if (category && category !== "all") filter.category = category;
+    if (status && status !== "all") filter.status = status;
+    if (search?.trim()) {
+      // Substring search (matches the old client-side behaviour) with the
+      // user input escaped so it can never act as a regex pattern.
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const rx = new RegExp(escaped, "i");
+      filter.$or = [{ title: rx }, { description: rx }, { location: rx }];
+    }
+
+    const [items, total] = await Promise.all([
+      Item.find(filter)
+        .populate("postedBy", "name email phone ProfileImage")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Item.countDocuments(filter),
+    ]);
 
     res.status(200).json({
       success: true,
       count: items.length,
+      ...paginatedMeta(total, page, limit),
       items,
     });
   } catch (error) {
@@ -131,6 +153,19 @@ export const getAllItems = async (req, res) => {
       success: false,
       message: "Failed to fetch items",
     });
+  }
+};
+
+export const getMyItems = async (req, res) => {
+  try {
+    const items = await Item.find({ postedBy: req.userId })
+      .populate("postedBy", "name email phone ProfileImage")
+      .sort({ createdAt: -1 })
+      .lean();
+    return res.status(200).json({ success: true, count: items.length, items });
+  } catch (error) {
+    console.error("Get my items error:", error);
+    return res.status(500).json({ success: false, message: "Failed to fetch your items" });
   }
 };
 

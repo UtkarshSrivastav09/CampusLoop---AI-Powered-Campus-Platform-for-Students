@@ -5,10 +5,24 @@ const marketplaceSlice = createSlice({
   initialState: {
     items: [],
     loading: false,
+    total: 0,
+    page: 1,
+    pages: 1,
   },
   reducers: {
+    // Accepts either a plain array (legacy) or the paginated API payload
+    // { items, total, page, pages }.
     setMarketplaceItems: (state, action) => {
-      state.items = action.payload
+      if (Array.isArray(action.payload)) {
+        state.items = action.payload
+        state.total = action.payload.length
+        state.pages = 1
+      } else {
+        state.items = action.payload?.items || []
+        state.total = action.payload?.total ?? state.items.length
+        state.page = action.payload?.page ?? 1
+        state.pages = action.payload?.pages ?? 1
+      }
       state.loading = false
     },
     setMarketplaceLoading: (state, action) => {

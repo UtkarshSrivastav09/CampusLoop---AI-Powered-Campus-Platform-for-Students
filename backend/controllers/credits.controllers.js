@@ -1,8 +1,7 @@
 import Stripe from "stripe"
 import UserModel from "../models/User.Models.js"
-import dotenv from "dotenv"
 
-dotenv.config();
+// Environment is loaded once in loadEnv.js — no dotenv.config() here.
 const getStripeClient = () => {
   const apiKey = process.env.STRIPE_SECRET_KEY
   if (!apiKey) {

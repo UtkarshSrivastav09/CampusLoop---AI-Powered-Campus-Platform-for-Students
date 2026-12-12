@@ -1,8 +1,8 @@
 import React, { useState } from "react"
-import { FaEye, FaEyeSlash, FaGoogle } from "react-icons/fa"
-import { Link, useNavigate } from "react-router-dom"
-import { motion } from "framer-motion"
+import { FaEye, FaEyeSlash } from "react-icons/fa"
+import { useNavigate } from "react-router-dom"
 import { signInWithPopup } from "firebase/auth"
+import { Mail, Lock } from "lucide-react"
 import { auth, provider } from "../utils/firebase"
 import toast from "react-hot-toast"
 import axios from "axios"
@@ -10,6 +10,7 @@ import { serverUrl } from "../main"
 import { useDispatch } from "react-redux"
 import { setUserData } from "../redux/userSlice"
 import { useTheme } from "../context/ThemeContext"
+import AuthLayout, { GoogleIcon } from "../components/AuthLayout"
 
 const GOOGLE_ERROR_MESSAGES = {
   "auth/popup-blocked":
@@ -81,12 +82,14 @@ const Login = () => {
       setGoogleLoading(true)
       const response = await signInWithPopup(auth, provider)
       const { user } = response
+      // Send the Firebase ID token — the backend verifies it with
+      // firebase-admin and never trusts a plain client-sent email.
+      const idToken = await user.getIdToken()
 
       const res = await axios.post(
         `${serverUrl}/api/user/google-login`,
         {
-          name: user.displayName || "",
-          email: user.email || "",
+          idToken,
           phone: "",
         },
         { withCredentials: true }
@@ -103,133 +106,106 @@ const Login = () => {
   }
 
   /* ---------- THEME COLORS ---------- */
-  const pageBg = isDark
-    ? "bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950"
-    : "bg-gradient-to-br from-white via-blue-50 to-white"
-
-  const cardBg = isDark
-    ? "bg-white/5 border-blue-500/30"
-    : "bg-white border-slate-200"
-
   const labelColor = isDark ? "text-slate-300" : "text-slate-700"
 
-  const inputBg = isDark
-    ? "bg-slate-900/70 border-blue-500/30 text-white placeholder:text-slate-400"
-    : "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
+  const inputClass = (extra = "pr-4") =>
+    `w-full pl-11 ${extra} py-3 rounded-xl border transition-all duration-200 outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 ${
+    isDark
+      ? "bg-slate-900/70 border-slate-700/70 text-white placeholder:text-slate-500 hover:border-slate-600"
+      : "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+  }`
 
-  const dividerText = isDark ? "text-slate-400" : "text-slate-500"
+  const iconClass = `absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${
+    isDark ? "text-slate-500" : "text-slate-400"
+  }`
 
   return (
-    <div className={`min-h-screen flex items-center justify-center px-4 py-8 sm:py-10 ${pageBg}`}>
-      <div className="w-full max-w-md">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`rounded-2xl shadow-2xl p-6 sm:p-8 border backdrop-blur-xl ${cardBg}`}
-        >
-          {/* HEADER */}
-          <div className="text-center mb-6 sm:mb-8">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
-              <span className="text-white text-lg sm:text-xl font-bold">CL</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-bold text-blue-500 mb-2">
-              Welcome Back
-            </h1>
-            <p className={`${labelColor} text-sm sm:text-base`}>
-              Login to continue to CampusLoop
-            </p>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to continue to CampusLoop"
+      panelTitle="Everything campus life. One loop."
+      panelText="Recover lost belongings, trade with classmates, generate smart notes, and prepare for interviews with AI — all in one place."
+      switchText="Don’t have an account?"
+      switchLabel="Sign Up"
+      switchTo="/register"
+    >
+      {/* FORM */}
+      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+        {/* EMAIL */}
+        <div>
+          <label className={`text-sm font-semibold mb-2 block ${labelColor}`}>
+            Email
+          </label>
+          <div className="relative">
+            <Mail className={`w-4.5 h-4.5 ${iconClass}`} />
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="you@email.com"
+              className={inputClass()}
+            />
           </div>
+        </div>
 
-          {/* FORM */}
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-            {/* EMAIL */}
-            <div>
-              <label className={`text-sm font-semibold mb-2 block ${labelColor}`}>
-                Email
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="you@email.com"
-                className={`w-full px-4 py-3 rounded-xl border ${inputBg}`}
-              />
-            </div>
-
-            {/* PASSWORD */}
-            <div>
-              <label className={`text-sm font-semibold mb-2 block ${labelColor}`}>
-                Password
-              </label>
-
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className={`w-full px-4 py-3 rounded-xl border pr-12 ${inputBg}`}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className={`absolute right-4 top-1/2 -translate-y-1/2 ${
-                    isDark ? "text-slate-400" : "text-slate-500"
-                  }`}
-                >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
-              </div>
-            </div>
-
-            {/* LOGIN */}
+        {/* PASSWORD */}
+        <div>
+          <label className={`text-sm font-semibold mb-2 block ${labelColor}`}>
+            Password
+          </label>
+          <div className="relative">
+            <Lock className={`w-4.5 h-4.5 ${iconClass}`} />
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              placeholder="••••••••"
+              className={inputClass("pr-12")}
+            />
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold py-3 rounded-xl shadow-lg"
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className={`absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 hover:text-blue-500 transition ${
+                isDark ? "text-slate-400" : "text-slate-500"
+              }`}
             >
-              {loading ? "Logging in..." : "Login"}
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
             </button>
-          </form>
-
-          {/* DIVIDER */}
-          <div className="flex items-center my-6">
-            <div className="flex-1 border-t border-blue-500/20"></div>
-            <span className={`px-3 text-xs whitespace-nowrap ${dividerText}`}>
-              OR CONTINUE WITH
-            </span>
-            <div className="flex-1 border-t border-blue-500/20"></div>
           </div>
+        </div>
 
-          {/* GOOGLE */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loading || googleLoading}
-            className={`w-full py-3 rounded-xl flex items-center justify-center gap-3 border ${
-              isDark
-                ? "border-blue-500/30 text-white"
-                : "border-slate-300 text-slate-800"
-            }`}
-          >
-            <FaGoogle className="text-blue-500" />
-            {googleLoading ? "Connecting..." : "Continue with Google"}
-          </button>
+        {/* LOGIN */}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full cursor-pointer bg-linear-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] active:translate-y-0 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none"
+        >
+          {loading ? "Logging in..." : "Login"}
+        </button>
+      </form>
 
-          {/* SIGNUP */}
-          <p className={`text-center text-sm mt-6 ${labelColor}`}>
-            Don’t have an account?{" "}
-            <Link to="/register" className="text-blue-500 font-semibold">
-              Sign Up
-            </Link>
-          </p>
-        </motion.div>
+      {/* DIVIDER */}
+      <div className="flex items-center my-6">
+        <div className={`flex-1 border-t ${isDark ? "border-slate-800" : "border-slate-200"}`}></div>
+        <span className={`px-3 text-xs tracking-wide whitespace-nowrap ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+          OR CONTINUE WITH
+        </span>
+        <div className={`flex-1 border-t ${isDark ? "border-slate-800" : "border-slate-200"}`}></div>
       </div>
-    </div>
+
+      {/* GOOGLE */}
+      <button
+        type="button"
+        onClick={handleGoogleLogin}
+        disabled={loading || googleLoading}
+        className="w-full cursor-pointer py-3 rounded-xl flex items-center justify-center gap-3 bg-white text-slate-700 font-medium border border-slate-300 shadow-sm hover:bg-slate-50 hover:shadow-md hover:border-blue-400 hover:-translate-y-0.5 active:scale-[0.99] active:translate-y-0 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none"
+      >
+        <GoogleIcon />
+        {googleLoading ? "Connecting..." : "Continue with Google"}
+      </button>
+    </AuthLayout>
   )
 }
 
