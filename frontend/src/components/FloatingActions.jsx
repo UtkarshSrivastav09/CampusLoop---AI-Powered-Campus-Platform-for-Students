@@ -1,7 +1,7 @@
 // components/FloatingActions.jsx
 import React, { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Plus, Package, ShoppingBag } from "lucide-react"
+import { Plus, Package, Briefcase } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
 import { useTheme } from "../context/ThemeContext"
 
@@ -22,9 +22,9 @@ const FloatingActions = () => {
         {open && (
           <>
             <ActionBtn
-              to="/sell/add"
-              label="Sell Item"
-              icon={ShoppingBag}
+              to="/jobs/add"
+              label="Post a Job"
+              icon={Briefcase}
               delay={0.05}
               isDark={isDark}
             />
@@ -44,7 +44,7 @@ const FloatingActions = () => {
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/40 flex items-center justify-center"
+        className="w-14 h-14 rounded-full bg-gradient-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white shadow-lg shadow-pink-500/40 flex items-center justify-center"
       >
         <motion.div animate={{ rotate: open ? 45 : 0 }}>
           <Plus size={26} />
@@ -74,11 +74,11 @@ const ActionBtn = ({ to, label, icon: Icon, delay, isDark }) => {
         {/* Label */}
         <div
           className={`
-            px-3 py-1.5 text-sm rounded-lg shadow-md whitespace-nowrap
+            px-3 py-1.5 text-sm rounded-lg shadow-md whitespace-nowrap border
             transition
             ${isDark 
-              ? "bg-gray-800 text-white group-hover:bg-gray-700" 
-              : "bg-white text-gray-700 group-hover:bg-gray-100"}
+              ? "bg-[#190730] border-fuchsia-500/30 text-white group-hover:bg-[#240B47]" 
+              : "bg-white border-fuchsia-200 text-[#1E0B36] group-hover:bg-fuchsia-50"}
           `}
         >
           {label}
@@ -87,11 +87,11 @@ const ActionBtn = ({ to, label, icon: Icon, delay, isDark }) => {
         {/* Icon Circle */}
         <div
           className={`
-            w-11 h-11 rounded-full shadow-lg flex items-center justify-center
+            w-11 h-11 rounded-full shadow-lg flex items-center justify-center border
             transition
             ${isDark
-              ? "bg-gray-800 text-white group-hover:bg-gray-700"
-              : "bg-white text-gray-700 group-hover:bg-gray-100"}
+              ? "bg-[#190730] border-fuchsia-500/30 text-pink-300 group-hover:bg-[#240B47]"
+              : "bg-white border-fuchsia-200 text-[#9333EA] group-hover:bg-fuchsia-50"}
           `}
         >
           <Icon size={20} />

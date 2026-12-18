@@ -1,6 +1,6 @@
 import UserModel from "../models/User.Models.js";
 import Item from "../models/Item.js";
-import MarketplaceItem from "../models/MarketplaceItem.js";
+import JobModel from "../models/Job.Models.js";
 import uploadOnCloudinary from "../config/cloudinary.js";
 
 /**
@@ -10,13 +10,19 @@ import uploadOnCloudinary from "../config/cloudinary.js";
  */
 export const getPublicStats = async (req, res) => {
   try {
-    const [students, totalPosts, resolved, listings] = await Promise.all([
+    const now = new Date();
+    const [students, totalPosts, resolved, jobs] = await Promise.all([
       UserModel.countDocuments(),
       Item.countDocuments(),
       Item.countDocuments({ status: { $in: ["claimed", "resolved"] } }),
-      MarketplaceItem.countDocuments({ isActive: true }),
+      JobModel.countDocuments({
+        $and: [
+          { $or: [{ deadline: null }, { deadline: { $gt: now } }] },
+          { $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] },
+        ],
+      }),
     ]);
-    return res.status(200).json({ success: true, students, totalPosts, resolved, listings });
+    return res.status(200).json({ success: true, students, totalPosts, resolved, jobs });
   } catch (error) {
     console.error("Error fetching public stats:", error);
     return res.status(500).json({ success: false, message: "Failed to fetch stats" });

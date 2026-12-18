@@ -103,9 +103,9 @@ const InterviewReport = () => {
   if (loading) return <Skeleton />
   if (!report) return (
     <div className={`min-h-screen flex flex-col items-center justify-center gap-3 transition-all duration-300 ${
-      isDark ? 'bg-slate-950 text-white' : 'bg-gray-50 text-black'
+      isDark ? 'bg-[#0E021D] text-white' : 'bg-gray-50 text-black'
     }`}>
-      <p className={`text-lg ${isDark ? 'text-slate-300' : 'text-gray-500'}`}>Report not found.</p>
+      <p className={`text-lg ${isDark ? 'text-fuchsia-200' : 'text-gray-500'}`}>Report not found.</p>
       <button onClick={() => navigate('/ai-interview/history')}
         className="text-green-500 underline text-sm">← Back to History</button>
     </div>
@@ -128,7 +128,7 @@ const InterviewReport = () => {
   return (
     <div className={`min-h-screen transition-all duration-300 ${
       isDark
-        ? 'bg-linear-to-br from-slate-950 via-blue-950 to-slate-950 text-white'
+        ? 'bg-linear-to-br from-[#0E021D] via-[#190730] to-[#0E021D] text-white'
         : 'bg-gray-50 text-black'
     }`}>
 
@@ -136,7 +136,7 @@ const InterviewReport = () => {
       <motion.div
         {...fadeUp(0)}
         className={`border-b px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm gap-2 transition-all duration-300 ${
-          isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'
+          isDark ? 'bg-[#190730] border-fuchsia-800' : 'bg-white border-gray-200'
         }`}
       >
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
@@ -148,7 +148,7 @@ const InterviewReport = () => {
             <FaArrowLeft className="text-gray-600 text-sm sm:text-base" />
           </motion.button>
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-lg font-bold text-gray-800 leading-tight">Interview Analytics Dashboard</h1>
+            <h1 className="text-sm sm:text-lg font-bold text-[#240B47] leading-tight">Interview Analytics Dashboard</h1>
             <p className="text-[10px] sm:text-sm text-gray-400 hidden xs:block">AI-powered performance insights</p>
           </div>
         </div>
@@ -166,7 +166,7 @@ const InterviewReport = () => {
       {/* ── Meta bar ── */}
       <motion.div {...fadeUp(0.05)}
         className={`px-3 sm:px-6 py-2 border-b flex flex-wrap gap-x-4 gap-y-1.5 text-xs transition-all duration-300 ${
-          isDark ? 'bg-slate-900 border-slate-700 text-slate-400' : 'bg-white border-gray-100 text-gray-500'
+          isDark ? 'bg-[#190730] border-fuchsia-800 text-purple-300' : 'bg-white border-gray-100 text-gray-500'
         }`}
       >
         <span className="flex items-center gap-1.5">
@@ -177,7 +177,7 @@ const InterviewReport = () => {
         </span>
         <span className="flex items-center gap-1.5"><FaStar className="text-amber-400 shrink-0" /> {report.mode}</span>
         <span className="flex items-center gap-1.5">
-          <FaClock className="text-blue-400 shrink-0" />
+          <FaClock className="text-pink-400 shrink-0" />
           {new Date(report.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
         </span>
         <span className="flex items-center gap-1.5">
@@ -194,7 +194,7 @@ const InterviewReport = () => {
         {/* ── Overall Performance ── */}
         <motion.div {...fadeUp(0.1)}
           className={`rounded-2xl shadow-sm border p-5 sm:p-7 flex flex-col items-center text-center transition-all duration-300 ${
-            isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-100'
+            isDark ? 'bg-[#190730] border-fuchsia-800' : 'bg-white border-gray-100'
           }`}
         >
           <p className="text-gray-400 text-sm font-medium mb-4 sm:mb-5">Overall Performance</p>
@@ -213,7 +213,7 @@ const InterviewReport = () => {
           </div>
           <p className="text-gray-400 text-xs mb-3 sm:mb-4">Out of 10</p>
           <div className="bg-gray-50 rounded-xl px-4 sm:px-5 py-3 w-full">
-            <p className="font-bold text-gray-800 text-sm sm:text-base leading-snug">{mot.msg}</p>
+            <p className="font-bold text-[#240B47] text-sm sm:text-base leading-snug">{mot.msg}</p>
             <p className="text-gray-400 text-xs sm:text-sm mt-1">{mot.sub}</p>
           </div>
         </motion.div>
@@ -221,10 +221,10 @@ const InterviewReport = () => {
         {/* ── Performance Trend ── */}
         <motion.div {...fadeUp(0.2)}
           className={`rounded-2xl shadow-sm border p-4 sm:p-6 transition-all duration-300 ${
-            isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-100'
+            isDark ? 'bg-[#190730] border-fuchsia-800' : 'bg-white border-gray-100'
           }`}
         >
-          <p className="font-semibold text-gray-800 mb-3 sm:mb-4 text-sm sm:text-base">Performance Trend</p>
+          <p className="font-semibold text-[#240B47] mb-3 sm:mb-4 text-sm sm:text-base">Performance Trend</p>
           <ResponsiveContainer width="100%" height={180}>
             <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
               <defs>
@@ -253,10 +253,10 @@ const InterviewReport = () => {
         {/* ── Skill Evaluation ── */}
         <motion.div {...fadeUp(0.3)}
           className={`rounded-2xl shadow-sm border p-4 sm:p-6 transition-all duration-300 ${
-            isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-100'
+            isDark ? 'bg-[#190730] border-fuchsia-800' : 'bg-white border-gray-100'
           }`}
         >
-          <p className="font-semibold text-gray-800 mb-4 sm:mb-5 text-sm sm:text-base">Skill Evaluation</p>
+          <p className="font-semibold text-[#240B47] mb-4 sm:mb-5 text-sm sm:text-base">Skill Evaluation</p>
           <SkillBar label="Confidence"    value={avgConf} delay={0.6} />
           <SkillBar label="Communication" value={avgComm} delay={0.75} />
           <SkillBar label="Correctness"   value={avgCorr} delay={0.9} />
@@ -281,10 +281,10 @@ const InterviewReport = () => {
         {/* ── Question Breakdown ── */}
         <motion.div {...fadeUp(0.4)}
           className={`rounded-2xl shadow-sm border p-4 sm:p-6 transition-all duration-300 ${
-            isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-100'
+            isDark ? 'bg-[#190730] border-fuchsia-800' : 'bg-white border-gray-100'
           }`}
         >
-          <p className="font-semibold text-gray-800 mb-3 sm:mb-4 text-sm sm:text-base">Question Breakdown</p>
+          <p className="font-semibold text-[#240B47] mb-3 sm:mb-4 text-sm sm:text-base">Question Breakdown</p>
           <div className="space-y-3 max-h-130 overflow-y-auto pr-0.5 sm:pr-1">
             {questions.map((q, i) => (
               <motion.div
@@ -292,7 +292,7 @@ const InterviewReport = () => {
                 initial={{ opacity: 0, x: 16 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.5 + i * 0.08 }}
-                className={`border rounded-xl overflow-hidden ${isDark ? 'border-slate-700' : 'border-gray-100'}`}
+                className={`border rounded-xl overflow-hidden ${isDark ? 'border-fuchsia-800' : 'border-gray-100'}`}
               >
                 {/* question header — clickable to expand */}
                 <button
@@ -304,7 +304,7 @@ const InterviewReport = () => {
                       className="shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold text-white mt-0.5"
                       style={{ backgroundColor: scoreColor(q.score) }}
                     >{i + 1}</span>
-                    <p className="text-xs sm:text-sm font-medium text-gray-800 leading-snug line-clamp-2">{q.question}</p>
+                    <p className="text-xs sm:text-sm font-medium text-[#240B47] leading-snug line-clamp-2">{q.question}</p>
                   </div>
                   <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <span className={`hidden sm:inline text-xs px-2 py-0.5 rounded-full font-medium ${

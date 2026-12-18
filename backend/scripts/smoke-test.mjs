@@ -22,7 +22,9 @@ check("item schema accepts valid form data",
 const claimEmpty = s.claimRequestSchema.safeParse({ identifyingDetails: " blue cover ", lostDate: "" });
 check("claim schema tolerates empty lostDate", claimEmpty.success && claimEmpty.data.lostDate === undefined);
 const notes = s.generateNotesSchema.safeParse({ topic: "OS" });
-check("notes schema defaults booleans", notes.success && notes.data.includeDiagram === false);
+check("notes schema defaults booleans", notes.success && notes.data.revisionMode === false && notes.data.includeDiagram === false);
+const notesForm = s.generateNotesSchema.safeParse({ topic: "DBMS", revisionMode: true, includeDiagram: false, includeChart: true });
+check("notes schema accepts boolean flags", notesForm.success && notesForm.data.revisionMode === true && notesForm.data.includeChart === true);
 const mp = s.createMarketplaceItemSchema.safeParse({ title: "Book", description: "d", price: "250", category: "books" });
 check("marketplace schema coerces price string", mp.success && mp.data.price === 250);
 check("login schema rejects bad email", !s.loginSchema.safeParse({ email: "nope", password: "x" }).success);

@@ -7,10 +7,9 @@ const app = express();
 const server = http.createServer(app);
 
 const allowedOrigins = [
-  process.env.CLIENT_URL,
   "http://localhost:5173",
-  "https://campus-sync-gamma.vercel.app",
-  "https://campus-6p6zc6860-pranshuchauhan149-gmailcoms-projects.vercel.app",
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((u) => u.trim()) : []),
+  ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(",").map((u) => u.trim()) : []),
 ].filter(Boolean);
 
 const io = new Server(server, {
@@ -46,24 +45,47 @@ io.use((socket, next) => {
   }
 });
 
-const userSocketMap = {};
+// Track multiple active tabs/sockets per userId cleanly
+const userSocketMap = new Map();
+
 export const getReciverSocketId = (receiverId) => {
-  return userSocketMap[receiverId];
+  const set = userSocketMap.get(String(receiverId));
+  return set && set.size > 0 ? Array.from(set)[0] : undefined;
+};
+
+const emitOnlineUsers = () => {
+  io.emit("getOnlineUsers", Array.from(userSocketMap.keys()));
 };
 
 io.on("connection", (socket) => {
   const userId = socket.userId;
   if (userId) {
-    userSocketMap[userId] = socket.id;
+    socket.join(userId);
+    if (!userSocketMap.has(userId)) {
+      userSocketMap.set(userId, new Set());
+    }
+    userSocketMap.get(userId).add(socket.id);
   }
 
-  io.emit("getOnlineUsers", Object.keys(userSocketMap));
+  emitOnlineUsers();
+
+  socket.on("typing", ({ receiverId, isTyping } = {}) => {
+    if (!userId || !receiverId) return;
+    io.to(String(receiverId)).emit("userTyping", {
+      senderId: userId,
+      isTyping: Boolean(isTyping),
+    });
+  });
 
   socket.on("disconnect", () => {
-    if (userId && userSocketMap[userId] === socket.id) {
-      delete userSocketMap[userId];
+    if (userId && userSocketMap.has(userId)) {
+      const sockets = userSocketMap.get(userId);
+      sockets.delete(socket.id);
+      if (sockets.size === 0) {
+        userSocketMap.delete(userId);
+      }
     }
-    io.emit("getOnlineUsers", Object.keys(userSocketMap));
+    emitOnlineUsers();
   });
 });
 

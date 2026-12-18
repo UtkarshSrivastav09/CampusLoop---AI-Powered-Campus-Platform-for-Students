@@ -1,6 +1,6 @@
 import React from "react"
 import { Link } from "react-router-dom"
-import { Mail, MapPin, Phone, Instagram, Twitter, Linkedin } from "lucide-react"
+import { Mail, MapPin, Phone, Linkedin, Github } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
 import Logo from "./Logo"
 
@@ -11,15 +11,15 @@ const Footer = () => {
     <footer
       className={`relative overflow-hidden transition-colors duration-300 ${
         isDark
-          ? "border-t border-blue-500/20 bg-linear-to-br from-slate-950 via-blue-950 to-slate-900 text-white"
-          : "border-t border-slate-200 bg-linear-to-br from-white via-blue-50 to-white text-slate-900"
+          ? "border-t border-fuchsia-500/20 bg-linear-to-br from-[#0E021D] via-[#190730] to-[#0E021D] text-white"
+          : "border-t border-fuchsia-200 bg-linear-to-br from-white via-[#FAF5FF] to-white text-[#1E0B36]"
       }`}
     >
       {/* GLOW */}
       <div className="absolute inset-0 flex justify-center">
         <div
           className={`w-125 h-125 blur-[160px] rounded-full ${
-            isDark ? "bg-blue-600/20" : "bg-blue-400/15"
+            isDark ? "bg-pink-600/20" : "bg-fuchsia-400/15"
           }`}
         />
       </div>
@@ -39,8 +39,8 @@ const Footer = () => {
                 isDark ? "text-gray-300" : "text-slate-600"
               }`}
             >
-              CampusLoop helps students recover lost items, trade books,
-              and collaborate through AI-powered campus tools.
+              CampusLoop helps students recover lost items, find jobs
+              &amp; internships, and grow with AI-powered campus tools.
             </p>
           </div>
 
@@ -51,7 +51,7 @@ const Footer = () => {
             links={[
               { to: "/", label: "Home" },
               { to: "/lost-found", label: "Lost & Found" },
-              { to: "/market", label: "Marketplace" },
+              { to: "/jobs", label: "Jobs & Internships" },
               { to: "/ai-interview", label: "AI Interview" },
               { to: "/ai-interview/history", label: "Interview History" },
               { to: "/chat", label: "Chat" },
@@ -64,7 +64,7 @@ const Footer = () => {
             isDark={isDark}
             links={[
               { label: "Smart Matching" },
-              { label: "Book Trading" },
+              { label: "Jobs & Internships" },
               { label: "AI Notes" },
               { label: "AI Interview Practice" },
               { label: "Real-time Chat" },
@@ -87,24 +87,36 @@ const Footer = () => {
               }`}
             >
               <li className="flex items-center gap-2">
-                <Mail size={16} className="text-blue-500" />
+                <Mail size={16} className="text-[#EC4899]" />
                 support@campusloop.com
               </li>
               <li className="flex items-center gap-2">
-                <MapPin size={16} className="text-blue-500" />
+                <MapPin size={16} className="text-[#EC4899]" />
                 Your University Campus
               </li>
               <li className="flex items-center gap-2">
-                <Phone size={16} className="text-blue-500" />
+                <Phone size={16} className="text-[#EC4899]" />
                 +91 00000 00000
               </li>
             </ul>
 
             {/* SOCIAL */}
             <div className="flex gap-3 mt-5">
-              <Social icon={<Instagram size={16} />} isDark={isDark} />
-              <Social icon={<Twitter size={16} />} isDark={isDark} />
-              <Social icon={<Linkedin size={16} />} isDark={isDark} />
+              <Social
+                icon={<Mail size={16} />}
+                isDark={isDark}
+                to="mailto:shubhsrivastav9369@gmail.com"
+              />
+              <Social
+                icon={<Linkedin size={16} />}
+                isDark={isDark}
+                to="https://www.linkedin.com/in/utkarsh-srivastav-b433bb33a/"
+              />
+              <Social
+                icon={<Github size={16} />}
+                isDark={isDark}
+                to="https://github.com/UtkarshSrivastav09"
+              />
             </div>
           </div>
         </div>
@@ -113,8 +125,8 @@ const Footer = () => {
         <div
           className={`mt-12 h-px ${
             isDark
-              ? "bg-linear-to-r from-transparent via-blue-500/30 to-transparent"
-              : "bg-linear-to-r from-transparent via-slate-300 to-transparent"
+              ? "bg-linear-to-r from-transparent via-pink-500/35 to-transparent"
+              : "bg-linear-to-r from-transparent via-fuchsia-200 to-transparent"
           }`}
         />
 
@@ -155,8 +167,8 @@ const FooterCol = ({ title, links, isDark }) => (
               to={l.to}
               className={`transition ${
                 isDark
-                  ? "text-gray-300 hover:text-blue-300"
-                  : "text-slate-600 hover:text-blue-600"
+                  ? "text-purple-100/80 hover:text-pink-300"
+                  : "text-[#4C1D95]/80 hover:text-[#EC4899]"
               }`}
             >
               {l.label}
@@ -178,8 +190,8 @@ const FooterLink = ({ to, label, isDark }) => (
     to={to}
     className={`transition ${
       isDark
-        ? "hover:text-blue-300"
-        : "hover:text-blue-600"
+        ? "hover:text-pink-300"
+        : "hover:text-[#EC4899]"
     }`}
   >
     {label}
@@ -187,14 +199,21 @@ const FooterLink = ({ to, label, isDark }) => (
 )
 
 /* ---------- SOCIAL ---------- */
-const Social = ({ icon, isDark }) => (
-  <div
-    className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer border ${
-      isDark
-        ? "bg-blue-500/10 border-blue-500/30 text-blue-400 hover:bg-blue-500/20"
-        : "bg-white border-slate-200 text-blue-600 hover:bg-blue-50"
-    }`}
-  >
-    {icon}
-  </div>
-)
+const Social = ({ icon, isDark, to }) => {
+  const isExternal = typeof to === "string" && to.startsWith("http")
+
+  return (
+    <a
+      href={to}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
+      className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer border ${
+        isDark
+          ? "bg-pink-500/10 border-pink-500/30 text-pink-300 hover:bg-pink-500/20"
+          : "bg-white border-fuchsia-200 text-[#BE185D] hover:bg-fuchsia-50"
+      }`}
+    >
+      {icon}
+    </a>
+  )
+}

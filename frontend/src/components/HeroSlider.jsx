@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { Link, useNavigate } from "react-router-dom"
 import { useSelector } from "react-redux"
-import { Search, Coins } from "lucide-react"
+import { Search, Sparkles } from "lucide-react"
 
 import image1 from "../assets/LostAndFound.jpg"
 import image2 from "../assets/Book.jpg"
@@ -18,9 +18,9 @@ const slides = [
   },
   {
     image: image2,
-    title: "Campus Marketplace",
-    subtitle: "Buy, sell, and exchange books and daily-use items with students",
-    path: "/market"
+    title: "Jobs & Internships 20+ LPA",
+    subtitle: "Live openings that refresh themselves — apply in one tap, practice free",
+    path: "/jobs"
   },
   {
     image: image3,
@@ -47,7 +47,7 @@ const HeroSlider = () => {
 
   const handleSearch = (e) => {
     e.preventDefault()
-    const path = scope === "market" ? "/market" : "/lost-found"
+    const path = scope === "jobs" ? "/jobs" : "/lost-found"
     const q = query.trim()
     navigate(q ? `${path}?q=${encodeURIComponent(q)}` : path)
   }
@@ -88,7 +88,7 @@ const HeroSlider = () => {
       ))}
 
       {/* OVERLAY */}
-      <div className="absolute inset-0 bg-linear-to-r from-slate-950/80 via-blue-950/50 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-r from-[#0E021D]/80 via-[#190730]/50 to-transparent" />
 
       {/* TEXT */}
       <div className="relative z-10 h-full flex items-center px-10 md:px-20">
@@ -104,12 +104,9 @@ const HeroSlider = () => {
               <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-medium text-white backdrop-blur">
                 Welcome back, {(userData.name || "Student").split(" ")[0]} 👋
               </span>
-              <Link
-                to="/pricing"
-                className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-3 py-1 text-sm font-semibold text-amber-950 transition hover:bg-amber-300"
-              >
-                <Coins size={14} /> {userData.credits ?? 0} credits
-              </Link>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/90 px-3 py-1 text-sm font-semibold text-emerald-950">
+                <Sparkles size={14} /> Free forever
+              </span>
             </div>
           )}
 
@@ -117,14 +114,14 @@ const HeroSlider = () => {
             {current.title}
           </h1>
 
-          <p className="text-blue-200 text-lg md:text-xl mb-6">
+          <p className="text-purple-200 text-lg md:text-xl mb-6">
             {current.subtitle}
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => navigate(current.path)}
-              className="bg-linear-to-r from-blue-500 to-indigo-600 px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:scale-105 transition"
+              className="bg-linear-to-r from-[#9333EA] to-[#EC4899] px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:scale-105 transition"
             >
               Explore Now
             </button>
@@ -145,24 +142,24 @@ const HeroSlider = () => {
               value={scope}
               onChange={(e) => setScope(e.target.value)}
               aria-label="Search in"
-              className="hidden rounded-xl bg-blue-50 px-2 py-2 text-sm font-medium text-slate-700 outline-none sm:block"
+              className="hidden rounded-xl bg-[#FAF5FF] px-2 py-2 text-sm font-medium text-[#3B0764] outline-none sm:block"
             >
               <option value="lost">Lost & Found</option>
-              <option value="market">Marketplace</option>
+              <option value="jobs">Jobs &amp; Internships</option>
             </select>
             <div className="relative flex-1">
-              <Search size={16} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={16} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-purple-300" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search items, books, location…"
                 aria-label="Search CampusLoop"
-                className="w-full rounded-xl py-2 pl-8 pr-2 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                className="w-full rounded-xl py-2 pl-8 pr-2 text-sm text-[#240B47] outline-none placeholder:text-purple-300"
               />
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-linear-to-r from-blue-500 to-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:scale-105"
+              className="rounded-xl bg-linear-to-r from-[#9333EA] to-[#EC4899] px-4 py-2 text-sm font-semibold text-white transition hover:scale-105"
             >
               Search
             </button>
@@ -179,7 +176,7 @@ const HeroSlider = () => {
             onClick={() => setIndex(i)}
             className={`w-3 h-3 rounded-full transition ${
               i === index
-                ? "bg-blue-500 scale-125"
+                ? "bg-[#EC4899] scale-125"
                 : "bg-white/40 hover:bg-white/70"
             }`}
           />

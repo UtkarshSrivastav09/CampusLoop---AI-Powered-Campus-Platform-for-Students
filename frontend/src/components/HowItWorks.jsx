@@ -8,25 +8,25 @@ const steps = [
     title: "Post Item or Resource",
     desc: "Upload lost/found items, books for sale, or study materials using our simple and intuitive interface.",
     icon: Upload,
-    gradient: "from-blue-500 to-cyan-400",
-    glow: "bg-blue-500/20",
-    border: "border-blue-500/40",
-    iconColor: "text-blue-400",
+    gradient: "from-[#9333EA] to-pink-400",
+    glow: "bg-[#EC4899]/20",
+    border: "border-[#EC4899]/40",
+    iconColor: "text-pink-400",
   },
   {
     title: "Get Smart Matches",
     desc: "Our AI analyzes images and details to match lost items, suggest books, and organize study content.",
     icon: BellRing,
-    gradient: "from-indigo-500 to-blue-400",
-    glow: "bg-indigo-500/20",
-    border: "border-indigo-500/40",
-    iconColor: "text-indigo-400",
+    gradient: "from-[#9333EA] to-pink-400",
+    glow: "bg-[#EC4899]/20",
+    border: "border-[#EC4899]/40",
+    iconColor: "text-pink-300",
   },
   {
     title: "Chat & Exchange",
     desc: "Connect securely with students to recover items, buy books, or collaborate through real-time chat.",
     icon: MessageCircle,
-    gradient: "from-purple-500 to-indigo-400",
+    gradient: "from-purple-500 to-pink-300",
     glow: "bg-purple-500/20",
     border: "border-purple-500/40",
     iconColor: "text-purple-400",
@@ -44,10 +44,10 @@ const steps = [
     title: "AI Interview Practice",
     desc: "Practice HR and technical rounds with role-based AI questions, timed sessions, and instant feedback.",
     icon: Briefcase,
-    gradient: "from-cyan-500 to-blue-500",
-    glow: "bg-cyan-500/20",
-    border: "border-cyan-500/40",
-    iconColor: "text-cyan-400",
+    gradient: "from-[#FF5A5F] to-[#FF5A5F]",
+    glow: "bg-[#FF5A5F]/20",
+    border: "border-[#FF5A5F]/40",
+    iconColor: "text-pink-400",
   },
 ];
 
@@ -71,25 +71,25 @@ const HowItWorks = () => {
         <div className="absolute inset-0 flex justify-center">
           <div
             className={`w-60 h-60 sm:w-80 sm:h-80 md:w-96 md:h-96 blur-[140px] rounded-full ${
-              isDark ? "bg-blue-500/20" : "bg-blue-400/20"
+              isDark ? "bg-[#EC4899]/20" : "bg-pink-400/20"
             }`}
           />
         </div>
 
         <h2
           className={`relative text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 ${
-            isDark ? "text-white" : "text-slate-900"
+            isDark ? "text-white" : "text-[#190730]"
           }`}
         >
           How It{" "}
-          <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[#9333EA] via-[#EC4899] to-purple-500 bg-clip-text text-transparent">
             Works
           </span>
         </h2>
 
         <p
           className={`relative text-base sm:text-lg px-4 ${
-            isDark ? "text-gray-200" : "text-slate-600"
+            isDark ? "text-gray-200" : "text-[#4C1D95]"
           }`}
         >
           Simple steps to recover lost items, trade books, create AI notes, and
@@ -103,8 +103,8 @@ const HowItWorks = () => {
         <div
           className={`hidden lg:block absolute top-10 left-0 right-0 h-[2px] ${
             isDark
-              ? "bg-gradient-to-r from-blue-500/40 via-purple-500/40 to-pink-500/40"
-              : "bg-gradient-to-r from-blue-300 via-purple-300 to-pink-300"
+              ? "bg-gradient-to-r from-[#9333EA]/40 via-purple-500/40 to-pink-500/40"
+              : "bg-gradient-to-r from-pink-300 via-purple-300 to-pink-300"
           }`}
         />
 
@@ -130,8 +130,8 @@ const HowItWorks = () => {
                 <div
                   className={`absolute -bottom-2 -right-2 w-8 h-8 rounded-full border flex items-center justify-center ${
                     isDark
-                      ? `bg-slate-950 ${step.border}`
-                      : `bg-white border-slate-200 shadow-sm`
+                      ? `bg-[#0E021D] ${step.border}`
+                      : `bg-white border-fuchsia-200 shadow-sm`
                   }`}
                 >
                   <Icon size={16} className={step.iconColor} />
@@ -141,7 +141,7 @@ const HowItWorks = () => {
               {/* TITLE */}
               <h3
                 className={`text-xl font-semibold mb-3 ${
-                  isDark ? "text-white" : "text-slate-900"
+                  isDark ? "text-white" : "text-[#190730]"
                 }`}
               >
                 {step.title}
@@ -150,7 +150,7 @@ const HowItWorks = () => {
               {/* DESC */}
               <p
                 className={`text-sm leading-relaxed max-w-xs mx-auto ${
-                  isDark ? "text-gray-300" : "text-slate-600"
+                  isDark ? "text-gray-300" : "text-[#4C1D95]"
                 }`}
               >
                 {step.desc}
@@ -159,7 +159,7 @@ const HowItWorks = () => {
               {/* HOVER GLOW */}
               <div
                 className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500 blur-2xl rounded-full ${
-                  isDark ? step.glow : "bg-blue-200/40"
+                  isDark ? step.glow : "bg-purple-200/40"
                 }`}
               />
             </motion.div>

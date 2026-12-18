@@ -1,24 +1,24 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme } from "../../context/ThemeContext";
 
 const FAQS = [
   {
     q: "Is CampusLoop free to use?",
-    a: "Yes — creating an account, posting lost/found items, selling in the marketplace and chatting are completely free. New accounts also get 150 free credits to try the AI features.",
+    a: "Yes — everything on CampusLoop is completely free. Creating an account, posting lost/found items, browsing live jobs & internships, chatting, generating AI notes and practicing AI interviews cost nothing. There are no charges, no subscriptions and nothing to buy.",
   },
   {
-    q: "What are credits used for?",
-    a: "Credits power the AI features: generating a set of smart study notes costs 10 credits, and one AI mock interview round costs 50 credits. You can top up anytime from the Pricing page via secure Stripe checkout.",
+    q: "Are the AI features really unlimited?",
+    a: "Yes. Signed-in students can generate as many AI study notes and mock interviews as they like, completely free. Just sign in and start — no balance to maintain and nothing to purchase.",
   },
   {
     q: "How does a Lost & Found claim work?",
     a: "When you find an item or lose one, post it with a photo and location. Another student can submit a claim with identifying details (and a photo of their own item). The post owner reviews the claim details, gives a score and approves or rejects it — nothing is handed over without the owner's approval.",
   },
   {
-    q: "How do I sell safely in the Marketplace?",
-    a: "Chat with the buyer/seller inside CampusLoop, agree on a public on-campus meeting point, inspect the item before paying, and mark the listing as sold/reserved once done. If anything looks wrong, report the listing from its page.",
+    q: "Are the jobs really live and up to date?",
+    a: "Yes — new jobs are fetched automatically every hour and the page refreshes itself every minute, so you only see live openings (expired ones hide themselves). Use the 20+ LPA filter for high-package roles, apply on the official company page in one tap, then practice that interview free with voice AI.",
   },
   {
     q: "Who can join CampusLoop?",
@@ -43,10 +43,10 @@ const HomeFaq = () => {
         transition={{ duration: 0.6 }}
         className="mb-10 text-center"
       >
-        <h2 className={`text-2xl font-bold sm:text-3xl ${isDark ? "text-white" : "text-slate-900"}`}>
+        <h2 className={`text-2xl font-bold sm:text-3xl ${isDark ? "text-white" : "text-[#190730]"}`}>
           Frequently asked questions
         </h2>
-        <p className={`mt-2 text-sm sm:text-base ${isDark ? "text-blue-200/80" : "text-slate-600"}`}>
+        <p className={`mt-2 text-sm sm:text-base ${isDark ? "text-purple-200/80" : "text-[#4C1D95]"}`}>
           Everything students usually ask before joining.
         </p>
       </motion.div>
@@ -59,10 +59,10 @@ const HomeFaq = () => {
               key={item.q}
               className={`overflow-hidden rounded-2xl border transition ${
                 open
-                  ? "border-blue-500/40 shadow-lg shadow-blue-500/10"
+                  ? "border-[#EC4899]/40 shadow-lg shadow-[#EC4899]/10"
                   : isDark
                     ? "border-white/10 bg-white/[0.03]"
-                    : "border-slate-200 bg-white"
+                    : "border-fuchsia-200 bg-white"
               }`}
             >
               <button
@@ -70,14 +70,14 @@ const HomeFaq = () => {
                 aria-expanded={open}
                 className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
               >
-                <span className={`font-semibold ${isDark ? "text-white" : "text-slate-800"}`}>{item.q}</span>
+                <span className={`font-semibold ${isDark ? "text-white" : "text-[#240B47]"}`}>{item.q}</span>
                 <ChevronDown
                   size={18}
-                  className={`shrink-0 text-blue-500 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+                  className={`shrink-0 text-[#EC4899] transition-transform duration-300 ${open ? "rotate-180" : ""}`}
                 />
               </button>
               {open && (
-                <p className={`px-5 pb-5 text-sm leading-relaxed ${isDark ? "text-blue-200/85" : "text-slate-600"}`}>
+                <p className={`px-5 pb-5 text-sm leading-relaxed ${isDark ? "text-purple-200/85" : "text-[#4C1D95]"}`}>
                   {item.a}
                 </p>
               )}

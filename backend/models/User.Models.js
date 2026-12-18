@@ -24,18 +24,9 @@ const userSchema = new mongoose.Schema({
         type:String,
         default:""
     },
-    credits:{
-        type:Number,
-        default:150,
-        min:0
-    },
     phone:{
         type:String,
         default:""
-    },
-    isCreditAvailable :{
-        type:Boolean,
-        default:true
     },
    theme: {         
       type: String,

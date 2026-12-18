@@ -91,8 +91,6 @@ async function runSeed() {
       email: DEMO_EMAIL,
       password: hashedPassword,
       phone: "+91 98765 43210",
-      credits: 500,
-      isCreditAvailable: true,
       theme: "dark",
       ProfileImage: makeAvatar("US", "#2563eb", "#4f46e5"),
       CoverImage: makeCover(),
@@ -111,11 +109,6 @@ async function runSeed() {
     }
     if (!adminUser.CoverImage) {
       adminUser.CoverImage = makeCover();
-      changed = true;
-    }
-    if ((adminUser.credits ?? 0) < 100) {
-      adminUser.credits = 500;
-      adminUser.isCreditAvailable = true;
       changed = true;
     }
     if (changed) await adminUser.save();
@@ -156,7 +149,6 @@ async function runSeed() {
       peer = await UserModel.create({
         ...cfg,
         password: hashedPassword,
-        credits: 200,
       });
     }
     peers.push(peer);
@@ -726,11 +718,11 @@ async function runSeed() {
             correctness: 9,
           },
           {
-            question: "Why must a Stripe webhook route be registered before express.json() middleware in Express?",
+            question: "How does JWT cookie authentication protect your Express API routes?",
             difficulty: "medium",
             timeLimit: 120,
             answer:
-              "Stripe verifies webhook signatures against the exact raw request body bytes. If express.json() parses it first, the signature verification fails, so we mount express.raw({ type: 'application/json' }) before express.json().",
+              "On login the server signs a JWT and stores it in an httpOnly cookie. Protected routes verify that cookie with middleware before reaching the controller, so passwords are never exposed to client-side JavaScript.",
             feedback:
               "Spot on. Clear, concise, and technically accurate explanation.",
             score: 9.0,

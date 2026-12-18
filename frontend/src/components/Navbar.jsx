@@ -7,13 +7,12 @@ import {
   Bell,
   Home,
   MapPin,
-  BookOpen,
   GraduationCap,
   MessageCircle,
   Sun,
-  Moon, Package, ShoppingBag, AlertCircle, Briefcase,
+  Moon, Package, ShoppingBag, Briefcase,
   ChevronDown, ChevronRight, User, LogOut, ClipboardList, FileText,
-  History, Tag, Coins, BadgeCheck, Sparkles
+  History, BadgeCheck, Sparkles
 } from "lucide-react";
 import Logo, { LogoMark } from "./Logo";
 
@@ -23,7 +22,7 @@ import { serverUrl } from "../main";
 import toast from "react-hot-toast";
 import { setUserData } from "../redux/userSlice";
 import { useTheme } from "../context/ThemeContext";
-import { fetchItems, fetchMarketplaceItems } from "../servers/api";
+import { fetchItems } from "../servers/api";
 
 const notifications = [
   {
@@ -40,13 +39,6 @@ const notifications = [
     color: "text-blue-500",
     bg: "bg-blue-50 dark:bg-blue-900/20",
   },
-  {
-    id: 3,
-    text: "New Books",
-    icon: AlertCircle,
-    color: "text-orange-500",
-    bg: "bg-orange-50 dark:bg-orange-900/20",
-  },
 ];
 
 const Navbar = () => {
@@ -61,7 +53,6 @@ const Navbar = () => {
   const notiRef = useRef(null);
   const [noti, setNoti] = useState(false);
   const [currentNot, setCurrentNoti] = useState("new Lost item");
-  const { items } = useSelector((state) => state.marketplace)
   const { itemData } = useSelector((state) => state.item)
   const { userData } = useSelector((state) => state.user);
 
@@ -80,11 +71,6 @@ const Navbar = () => {
       toast.error("Logout failed");
     }
   };
-
-    useEffect(() => {
-      fetchMarketplaceItems(dispatch)
-    }, [dispatch])
-  
 
  useEffect(() => {
     fetchItems(dispatch)
@@ -125,7 +111,7 @@ const Navbar = () => {
   const navItems = [
     { name: "Home", path: "/", icon: Home },
     { name: "Lost & Found", path: "/lost-found", icon: MapPin },
-    { name: "MarketPlace", path: "/market", icon: BookOpen },
+    { name: "Jobs & Internships", path: "/jobs", icon: Briefcase },
     { name: "AI Notes", path: "/study-material", icon: GraduationCap },
     { name: "AI Interview", path: "/ai-interview", icon: Briefcase },
     { name: "Chat", path: "/chat", icon: MessageCircle },
@@ -134,33 +120,31 @@ const Navbar = () => {
   const firstLetter = userData?.name?.charAt(0)?.toUpperCase() || "U";
 
   /* profile dropdown data */
-  const mySellCount = items?.filter((i) => i.seller?._id === userData?._id).length || 0;
   const myPostCount = itemData?.filter((i) => i.postedBy?._id === userData?._id).length || 0;
-  const credits = userData?.credits ?? 0;
   const completeness = [userData?.name, userData?.email, userData?.phone, userData?.ProfileImage, userData?.CoverImage]
     .filter(Boolean).length * 20;
 
   const profileLinks = [
-    { to: "/profile", icon: User, tint: "bg-blue-500/15 text-blue-500", label: "My Profile", desc: "Photo, phone & details" },
+    { to: "/profile", icon: User, tint: "bg-pink-500/15 text-[#EC4899]", label: "My Profile", desc: "Photo, phone & details" },
     { to: "/item/myclaim", icon: ClipboardList, tint: "bg-emerald-500/15 text-emerald-500", label: "My Claims", desc: "Items you claimed back" },
     { to: "/item/claim-request", icon: Bell, tint: "bg-amber-500/15 text-amber-500", label: "Claim Requests", desc: "Requests on your posts" },
-    { to: "/all-sell-items", icon: Tag, tint: "bg-violet-500/15 text-violet-500", label: "My Listings", desc: "Your marketplace items" },
-    { to: "/notes/history", icon: FileText, tint: "bg-cyan-500/15 text-cyan-500", label: "Notes History", desc: "AI notes you generated" },
-    { to: "/ai-interview/history", icon: History, tint: "bg-indigo-500/15 text-indigo-500", label: "Interview History", desc: "Past mock interviews" },
+    { to: "/jobs", icon: Briefcase, tint: "bg-purple-500/15 text-purple-400", label: "Jobs & Internships", desc: "Live openings · 20+ LPA" },
+    { to: "/notes/history", icon: FileText, tint: "bg-rose-500/15 text-rose-400", label: "Notes History", desc: "AI notes you generated" },
+    { to: "/ai-interview/history", icon: History, tint: "bg-fuchsia-500/15 text-fuchsia-400", label: "Interview History", desc: "Past mock interviews" },
   ];
 
   /* ---------- THEME COLORS ---------- */
   const iconColor = isDark
-    ? "text-gray-300 hover:text-blue-300"
-    : "text-gray-600 hover:text-blue-600";
+    ? "text-purple-200 hover:text-pink-300"
+    : "text-[#4C1D95]/80 hover:text-[#EC4899]";
 
-  const hoverBg = isDark ? "hover:bg-white/5" : "hover:bg-slate-100";
+  const hoverBg = isDark ? "hover:bg-white/5" : "hover:bg-fuchsia-50";
 
   const dropdownBg = isDark
-    ? "bg-slate-900/95 border-blue-500/20 text-gray-300"
-    : "bg-white border-slate-200 text-slate-700";
+    ? "bg-[#190730]/95 border-fuchsia-500/25 text-purple-100"
+    : "bg-white border-fuchsia-200 text-[#1E0B36]";
 
-  const dropdownHover = isDark ? "hover:bg-slate-800" : "hover:bg-slate-100";
+  const dropdownHover = isDark ? "hover:bg-[#240B47]" : "hover:bg-fuchsia-50";
 
   return (
     <motion.nav
@@ -168,8 +152,8 @@ const Navbar = () => {
       animate={{ y: 0 }}
       className={`sticky top-0 z-50 backdrop-blur-xl transition-colors ${
         isDark
-          ? "bg-linear-to-r from-slate-950/95 via-blue-950/95 to-slate-950/95 border-b border-blue-500/30"
-          : "bg-linear-to-r from-white/95 via-blue-50/95 to-white/95 border-b border-blue-200/40"
+          ? "bg-linear-to-r from-[#0E021D]/95 via-[#190730]/95 to-[#0E021D]/95 border-b border-fuchsia-500/25"
+          : "bg-linear-to-r from-white/95 via-[#FAF5FF]/95 to-white/95 border-b border-fuchsia-200/70"
       }`}
     >
       <div className="max-w-7xl mx-auto px-6">
@@ -194,18 +178,18 @@ const Navbar = () => {
                   className={`relative group flex items-center gap-2 font-medium transition ${
                     isActive
                       ? isDark
-                        ? "text-blue-300"
-                        : "text-blue-600"
+                        ? "text-pink-300"
+                        : "text-[#EC4899]"
                       : isDark
-                        ? "text-gray-300 hover:text-blue-300"
-                        : "text-gray-600 hover:text-blue-600"
+                        ? "text-purple-100/85 hover:text-pink-300"
+                        : "text-[#4C1D95]/80 hover:text-[#EC4899]"
                   }`}
                 >
                   <Icon size={16} />
                   {item.name}
 
                   <span
-                    className={`absolute left-0 -bottom-1 h-0.5 bg-linear-to-r from-blue-400 to-indigo-500 transition-all ${
+                    className={`absolute left-0 -bottom-1 h-0.5 bg-linear-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] transition-all ${
                       isActive ? "w-full" : "w-0 group-hover:w-full"
                     }`}
                   />
@@ -237,7 +221,7 @@ const Navbar = () => {
                 className={`relative p-2 rounded-lg ${hoverBg}`}
               >
                 <Bell className={`w-5 h-5 ${iconColor}`} />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-500 rounded-full" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#EC4899] rounded-full" />
               </button>
 
           {noti && (
@@ -349,36 +333,6 @@ const Navbar = () => {
         </div>
       )}
 
-      {currentNot === "New Books" && (
-        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-          {items && items.length > 0 ? (
-            items.map((item) => (
-              <Link
-                key={item._id}
-                to={`/sell/${item._id}`}
-                onClick={() => setNoti(false)}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-orange-400 to-orange-600 flex items-center justify-center shrink-0">
-                  <BookOpen className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    ₹{item.price} • {item.category}
-                  </p>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-              No books available yet
-            </div>
-          )}
-        </div>
-      )}
     </div>
 
     {/* Footer */}
@@ -389,7 +343,7 @@ const Navbar = () => {
           if (currentNot === "new Lost item" || currentNot === "New found items") {
             navigate("/lost-found");
           } else {
-            navigate("/market");
+            navigate("/jobs");
           }
         }}
         className="text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
@@ -414,8 +368,8 @@ const Navbar = () => {
                   aria-label="Open profile menu"
                   className={`group flex items-center gap-2 rounded-full p-1 pr-1 sm:pr-2.5 transition ${showProfile ? (isDark ? "bg-white/10" : "bg-slate-900/5") : ""} ${hoverBg}`}
                 >
-                  <span className="relative shrink-0 rounded-full bg-linear-to-br from-cyan-400 via-blue-500 to-violet-500 p-[2px] shadow-lg shadow-blue-500/30">
-                    <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-blue-500 to-indigo-600 text-sm font-bold text-white">
+                  <span className="relative shrink-0 rounded-full bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] p-[2px] shadow-lg shadow-pink-500/30">
+                    <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-[#9333EA] to-[#EC4899] text-sm font-bold text-white">
                       {userData.ProfileImage ? (
                         <img loading="lazy" decoding="async"
                           src={userData.ProfileImage}
@@ -453,41 +407,38 @@ const Navbar = () => {
                       exit={{ opacity: 0, y: -12, x: 16, scale: 0.96 }}
                       transition={{ type: "spring", stiffness: 380, damping: 28, mass: 0.8 }}
                       style={{ transformOrigin: "top right" }}
-                      className={`absolute right-0 z-50 mt-3 flex max-h-[calc(100dvh-5.25rem)] w-80 max-w-[calc(100vw-1.5rem)] origin-top-right flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-blue-950/25 backdrop-blur-xl ${dropdownBg}`}
+                      className={`absolute right-0 z-50 mt-3 flex max-h-[calc(100dvh-5.25rem)] w-80 max-w-[calc(100vw-1.5rem)] origin-top-right flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-purple-950/35 backdrop-blur-xl ${dropdownBg}`}
                     >
                       {/* header */}
-                      <div className="relative shrink-0 overflow-hidden bg-linear-to-br from-blue-600 via-indigo-600 to-violet-600 px-4 pt-4 pb-3 text-white">
+                      <div className="relative shrink-0 overflow-hidden bg-linear-to-br from-[#240B47] via-[#9333EA] to-[#EC4899] px-4 pt-4 pb-3 text-white">
                         <div className="pointer-events-none absolute -top-10 -right-6 h-28 w-28 rounded-full border border-white/20" />
                         <div className="pointer-events-none absolute -right-2 -bottom-8 opacity-20">
                           <LogoMark size={84} />
                         </div>
                         <div className="relative flex items-center gap-3">
                           <span className="relative shrink-0 rounded-full bg-white/25 p-[2px]">
-                            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-blue-500 text-lg font-bold">
+                            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#9333EA] text-lg font-bold">
                               {userData.ProfileImage ? (
                                 <img loading="lazy" decoding="async" src={userData.ProfileImage} alt="" className="h-full w-full object-cover" />
                               ) : (
                                 firstLetter
                               )}
                             </span>
-                            <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-blue-600" />
+                            <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#9333EA]" />
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="flex items-center gap-1.5 font-semibold">
                               <span className="truncate">{userData.name || "Student"}</span>
-                              <BadgeCheck size={16} className="shrink-0 text-cyan-300" />
+                              <BadgeCheck size={16} className="shrink-0 text-pink-200" />
                             </p>
-                            <p className="truncate text-xs text-blue-100/85">{userData.email}</p>
+                            <p className="truncate text-xs text-pink-100/85">{userData.email}</p>
                             <div className="mt-1.5 flex flex-wrap gap-1.5">
                               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium">
                                 <Sparkles size={11} /> {completeness}% complete
                               </span>
-                              <button
-                                onClick={() => { setShowProfile(false); navigate("/pricing"); }}
-                                className="inline-flex items-center gap-1 rounded-full bg-amber-400/90 px-2 py-0.5 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-300"
-                              >
-                                <Coins size={11} /> {credits} credits
-                              </button>
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-950">
+                                <Sparkles size={11} /> Free forever
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -496,24 +447,23 @@ const Navbar = () => {
                             initial={{ width: 0 }}
                             animate={{ width: `${completeness}%` }}
                             transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
-                            className="h-full rounded-full bg-linear-to-r from-cyan-300 to-emerald-300"
+                            className="h-full rounded-full bg-linear-to-r from-pink-200 to-amber-200"
                           />
                         </div>
                       </div>
 
                       {/* quick stats */}
-                      <div className={`grid shrink-0 grid-cols-3 border-b ${isDark ? "border-white/10" : "border-slate-200/80"}`}>
+                      <div className={`grid shrink-0 grid-cols-2 border-b ${isDark ? "border-white/10" : "border-slate-200/80"}`}>
                         {[
-                          { value: mySellCount, label: "My listings", to: "/all-sell-items" },
+                          { value: "20L+", label: "Top packages", to: "/jobs" },
                           { value: myPostCount, label: "Lost/Found", to: "/all-lost-found-items" },
-                          { value: credits, label: "Credits", to: "/pricing" },
                         ].map((s) => (
                           <button
                             key={s.label}
                             onClick={() => { setShowProfile(false); navigate(s.to); }}
                             className={`group px-2 py-2.5 text-center transition ${dropdownHover}`}
                           >
-                            <span className="block text-base font-bold text-blue-500 group-hover:scale-110 transition-transform">{s.value}</span>
+                            <span className="block text-base font-bold text-[#EC4899] group-hover:scale-110 transition-transform">{s.value}</span>
                             <span className="block text-[11px] opacity-70">{s.label}</span>
                           </button>
                         ))}
@@ -559,7 +509,7 @@ const Navbar = () => {
                             <span className="block text-sm font-medium">{isDark ? "Light mode" : "Dark mode"}</span>
                             <span className="block text-[11px] opacity-60">Switch the look</span>
                           </span>
-                          <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${isDark ? "bg-blue-500" : "bg-slate-300"}`}>
+                          <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${isDark ? "bg-[#EC4899]" : "bg-fuchsia-200"}`}>
                             <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${isDark ? "left-[18px]" : "left-0.5"}`} />
                           </span>
                         </button>
@@ -579,7 +529,7 @@ const Navbar = () => {
             ) : (
               <Link
                 to="/register"
-                className="hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg bg-linear-to-r from-blue-500 to-indigo-600 text-white hover:scale-105 transition"
+                className="hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg bg-linear-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white shadow-md shadow-pink-500/25 hover:scale-105 transition"
               >
                 Sign Up
               </Link>
@@ -605,8 +555,8 @@ const Navbar = () => {
             exit={{ opacity: 0, height: 0 }}
             className={`lg:hidden backdrop-blur-xl ${
               isDark
-                ? "border-t border-blue-500/20 bg-slate-950/95"
-                : "border-t border-blue-200/40 bg-white/95"
+                ? "border-t border-fuchsia-500/20 bg-[#0E021D]/95"
+                : "border-t border-fuchsia-200/70 bg-white/95"
             }`}
           >
             <div className="px-6 py-4 space-y-3">
@@ -619,8 +569,8 @@ const Navbar = () => {
                     onClick={() => setIsOpen(false)}
                     className={`flex items-center gap-2 ${
                       isDark
-                        ? "text-gray-300 hover:text-blue-300"
-                        : "text-gray-600 hover:text-blue-600"
+                        ? "text-purple-100/85 hover:text-pink-300"
+                        : "text-[#4C1D95]/85 hover:text-[#EC4899]"
                     }`}
                   >
                     <Icon size={16} />
@@ -631,36 +581,36 @@ const Navbar = () => {
 
               {userData && (
                 <>
-                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-blue-500/20" : "border-blue-200/40"}`} />
+                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-fuchsia-500/20" : "border-fuchsia-200/70"}`} />
 
                   {/* mobile profile card */}
                   <Link
                     to="/profile"
                     onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-3 rounded-2xl p-3 transition ${isDark ? "bg-white/5 hover:bg-white/10" : "bg-blue-50 hover:bg-blue-100/70"}`}
+                    className={`flex items-center gap-3 rounded-2xl p-3 transition ${isDark ? "bg-[#190730] hover:bg-[#240B47]" : "bg-[#FAF5FF] hover:bg-fuchsia-100/70"}`}
                   >
-                    <span className="relative shrink-0 rounded-full bg-linear-to-br from-cyan-400 via-blue-500 to-violet-500 p-[2px]">
-                      <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-blue-500 font-bold text-white">
+                    <span className="relative shrink-0 rounded-full bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] p-[2px]">
+                      <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[#9333EA] font-bold text-white">
                         {userData.ProfileImage ? (
                           <img loading="lazy" decoding="async" src={userData.ProfileImage} alt="" className="h-full w-full object-cover" />
                         ) : (
                           firstLetter
                         )}
                       </span>
-                      <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-950" />
+                      <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#0E021D]" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={`flex items-center gap-1.5 font-semibold ${isDark ? "text-white" : "text-slate-800"}`}>
+                      <span className={`flex items-center gap-1.5 font-semibold ${isDark ? "text-white" : "text-[#1E0B36]"}`}>
                         <span className="truncate">{userData.name || "Student"}</span>
-                        <BadgeCheck size={15} className="shrink-0 text-blue-500" />
+                        <BadgeCheck size={15} className="shrink-0 text-[#EC4899]" />
                       </span>
-                      <span className={`block truncate text-xs ${isDark ? "text-slate-400" : "text-slate-500"}`}>{userData.email}</span>
+                      <span className={`block truncate text-xs ${isDark ? "text-purple-200/70" : "text-purple-900/60"}`}>{userData.email}</span>
                       <span className="mt-1 flex gap-1.5">
-                        <span className="rounded-full bg-blue-500/15 px-2 py-0.5 text-[11px] font-medium text-blue-500">{completeness}% complete</span>
-                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-500">{credits} credits</span>
+                        <span className="rounded-full bg-pink-500/15 px-2 py-0.5 text-[11px] font-medium text-[#EC4899]">{completeness}% complete</span>
+                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-500">Free forever</span>
                       </span>
                     </span>
-                    <ChevronRight size={17} className="shrink-0 text-blue-500" />
+                    <ChevronRight size={17} className="shrink-0 text-[#EC4899]" />
                   </Link>
 
                   {profileLinks.slice(1).map((link) => {
@@ -672,8 +622,8 @@ const Navbar = () => {
                         onClick={() => setIsOpen(false)}
                         className={`flex items-center gap-2 ${
                           isDark
-                            ? "text-gray-300 hover:text-blue-300"
-                            : "text-gray-600 hover:text-blue-600"
+                            ? "text-purple-100/85 hover:text-pink-300"
+                            : "text-[#4C1D95]/85 hover:text-[#EC4899]"
                         }`}
                       >
                         <Icon size={16} />
@@ -693,12 +643,12 @@ const Navbar = () => {
 
               {!userData && (
                 <>
-                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-blue-500/20" : "border-blue-200/40"}`} />
+                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-fuchsia-500/20" : "border-fuchsia-200/70"}`} />
 
                   <Link
                     to="/register"
                     onClick={() => setIsOpen(false)}
-                    className="w-full inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg bg-linear-to-r from-blue-500 to-indigo-600 text-white transition"
+                    className="w-full inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg bg-linear-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white transition"
                   >
                     Sign Up
                   </Link>
@@ -708,8 +658,8 @@ const Navbar = () => {
                     onClick={() => setIsOpen(false)}
                     className={`w-full inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border transition ${
                       isDark
-                        ? "border-blue-500/30 text-gray-200 hover:bg-slate-800"
-                        : "border-blue-200 text-slate-700 hover:bg-slate-50"
+                        ? "border-pink-500/35 text-purple-100 hover:bg-[#190730]"
+                        : "border-fuchsia-200 text-[#4C1D95] hover:bg-fuchsia-50"
                     }`}
                   >
                     Login

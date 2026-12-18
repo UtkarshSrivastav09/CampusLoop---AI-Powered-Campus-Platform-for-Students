@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { motion } from "framer-motion";
-import { Users, Package, BadgeCheck, ShoppingBag, ShieldCheck, MapPin, MessageCircle, CreditCard } from "lucide-react";
+import { Users, Package, BadgeCheck, Briefcase, ShieldCheck, MapPin, MessageCircle, Sparkles } from "lucide-react";
 import { serverUrl } from "../../main";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme } from "../../context/ThemeContext";
 
 /* Animated number that counts up when it scrolls into view. */
 const Counter = ({ value }) => {
@@ -42,14 +42,14 @@ const Counter = ({ value }) => {
 
 const HomeStats = () => {
   const { isDark } = useTheme();
-  const [stats, setStats] = useState({ students: 0, totalPosts: 0, resolved: 0, listings: 0 });
+  const [stats, setStats] = useState({ students: 0, totalPosts: 0, resolved: 0, jobs: 0 });
 
   useEffect(() => {
     let cancelled = false;
     axios
       .get(`${serverUrl}/api/user/stats`, { withCredentials: true })
       .then((res) => {
-        if (!cancelled) setStats(res.data || stats);
+        if (!cancelled) setStats((prev) => res.data || prev);
       })
       .catch(() => {});
     return () => {
@@ -61,7 +61,7 @@ const HomeStats = () => {
     { icon: Users, value: stats.students, label: "Registered students" },
     { icon: Package, value: stats.totalPosts, label: "Lost & found posts" },
     { icon: BadgeCheck, value: stats.resolved, label: "Items claimed / resolved" },
-    { icon: ShoppingBag, value: stats.listings, label: "Marketplace listings" },
+    { icon: Briefcase, value: stats.jobs, label: "Live jobs & internships" },
   ];
 
   return (
@@ -77,16 +77,16 @@ const HomeStats = () => {
               viewport={{ once: true, margin: "-40px" }}
               transition={{ delay: i * 0.07, duration: 0.45 }}
               className={`rounded-2xl border p-6 text-center shadow-sm ${
-                isDark ? "border-blue-500/20 bg-white/5" : "border-slate-200 bg-white"
+                isDark ? "border-[#EC4899]/20 bg-white/5" : "border-fuchsia-200 bg-white"
               }`}
             >
-              <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/30">
+              <span className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-linear-to-br from-[#9333EA] to-[#EC4899] text-white shadow-lg shadow-[#EC4899]/30">
                 <Icon size={20} />
               </span>
-              <div className={`text-3xl font-extrabold ${isDark ? "text-white" : "text-slate-900"}`}>
+              <div className={`text-3xl font-extrabold ${isDark ? "text-white" : "text-[#190730]"}`}>
                 <Counter value={c.value || 0} />
               </div>
-              <p className={`mt-1 text-xs sm:text-sm ${isDark ? "text-blue-200/80" : "text-slate-600"}`}>{c.label}</p>
+              <p className={`mt-1 text-xs sm:text-sm ${isDark ? "text-purple-200/80" : "text-[#4C1D95]"}`}>{c.label}</p>
             </motion.div>
           );
         })}
@@ -101,21 +101,21 @@ export const HomeTrustStrip = () => {
     { icon: ShieldCheck, label: "Owner-approved claims", desc: "Nothing is handed over without the owner's OK" },
     { icon: MapPin, label: "Meet safely on campus", desc: "Public, familiar pickup points" },
     { icon: MessageCircle, label: "Chat inside the app", desc: "No need to share your personal number" },
-    { icon: CreditCard, label: "Secure credit payments", desc: "Checkout powered by Stripe" },
+    { icon: Sparkles, label: "100% free forever", desc: "No charges, no subscriptions, nothing to buy" },
   ];
   return (
-    <section className={`border-y ${isDark ? "border-blue-500/15 bg-white/[0.02]" : "border-slate-200 bg-slate-50"}`}>
+    <section className={`border-y ${isDark ? "border-[#EC4899]/15 bg-white/[0.02]" : "border-fuchsia-200 bg-[#FAF5FF]"}`}>
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {items.map((it) => {
           const Icon = it.icon;
           return (
             <div key={it.label} className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-blue-500">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EC4899]/15 text-[#EC4899]">
                 <Icon size={19} />
               </span>
               <div>
-                <p className={`text-sm font-semibold ${isDark ? "text-white" : "text-slate-800"}`}>{it.label}</p>
-                <p className={`text-xs ${isDark ? "text-blue-200/70" : "text-slate-500"}`}>{it.desc}</p>
+                <p className={`text-sm font-semibold ${isDark ? "text-white" : "text-[#240B47]"}`}>{it.label}</p>
+                <p className={`text-xs ${isDark ? "text-purple-200/70" : "text-slate-500"}`}>{it.desc}</p>
               </div>
             </div>
           );

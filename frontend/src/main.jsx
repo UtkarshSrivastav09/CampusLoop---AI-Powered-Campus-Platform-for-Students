@@ -11,9 +11,7 @@ import { ThemeProvider } from "./context/ThemeContext.jsx";
 // socket URL and the REST base URL can never drift apart.
 export const serverUrl = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.PROD
-    ? "https://campussync-e49n.onrender.com"
-    : "http://localhost:4000")
+  "http://localhost:4000"
 ).replace(/\/$/, "");
 
 createRoot(document.getElementById("root")).render(

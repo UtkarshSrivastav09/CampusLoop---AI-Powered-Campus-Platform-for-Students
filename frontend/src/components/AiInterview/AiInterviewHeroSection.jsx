@@ -12,12 +12,12 @@ const AiInterviewHeroSection = () => {
   const navigate = useNavigate()
   const { isDark } = useTheme()
 
-  const titleColor = isDark ? "text-white" : "text-slate-900"
-  const textColor = isDark ? "text-blue-200/80" : "text-slate-600"
+  const titleColor = isDark ? "text-white" : "text-[#190730]"
+  const textColor = isDark ? "text-purple-200/80" : "text-[#4C1D95]"
 
   const cardStyle = isDark
-    ? "bg-white/5 border-blue-500/20"
-    : "bg-white border-slate-200 shadow-sm"
+    ? "bg-white/5 border-[#EC4899]/20"
+    : "bg-white border-fuchsia-200 shadow-sm"
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20 transition-all duration-300">
@@ -35,7 +35,7 @@ const AiInterviewHeroSection = () => {
             className={`text-4xl md:text-5xl font-bold leading-tight ${titleColor}`}
           >
             Practice Interviews with{" "}
-            <span className="bg-linear-to-r from-blue-500 via-cyan-400 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-[#9333EA] via-pink-400 to-[#EC4899] bg-clip-text text-transparent">
               AI
             </span>
           </motion.h1>
@@ -63,7 +63,7 @@ const AiInterviewHeroSection = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => navigate("/ai-interview/start")}
-              className="flex-1 md:flex-none px-6 py-3 rounded-lg bg-linear-to-r from-blue-500 to-indigo-600 text-white font-medium shadow-lg whitespace-nowrap"
+              className="flex-1 md:flex-none px-6 py-3 rounded-lg bg-linear-to-r from-[#9333EA] to-[#EC4899] text-white font-medium shadow-lg whitespace-nowrap"
             >
               Start Interview
             </motion.button>

@@ -15,21 +15,21 @@ const Contact = () => {
   /* ---------- COLORS ---------- */
 
   const pageBg = isDark
-    ? "bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 text-white"
-    : "bg-gradient-to-b from-white via-blue-50 to-white text-slate-900"
+    ? "bg-gradient-to-b from-[#0E021D] via-[#190730] to-[#0E021D] text-white"
+    : "bg-gradient-to-b from-white via-[#FAF5FF] to-white text-[#190730]"
 
   const cardBg = isDark
-    ? "bg-white/5 border-blue-500/20"
-    : "bg-white border-slate-200"
+    ? "bg-white/5 border-[#EC4899]/20"
+    : "bg-white border-fuchsia-200"
 
-  const labelColor = isDark ? "text-slate-300" : "text-slate-600"
-  const textPrimary = isDark ? "text-white" : "text-slate-900"
+  const labelColor = isDark ? "text-fuchsia-200" : "text-[#4C1D95]"
+  const textPrimary = isDark ? "text-white" : "text-[#190730]"
 
   const inputBg = isDark
-    ? "bg-slate-900/70 border-blue-500/20 text-white placeholder:text-slate-400"
-    : "bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
+    ? "bg-[#190730]/70 border-[#EC4899]/20 text-white placeholder:text-purple-300"
+    : "bg-white border-fuchsia-200 text-[#190730] placeholder:text-purple-300"
 
-  const glow = isDark ? "bg-blue-600/20" : "bg-blue-400/20"
+  const glow = isDark ? "bg-[#9333EA]/20" : "bg-pink-400/20"
 
   return (
     <section className={`relative min-h-screen overflow-hidden ${pageBg}`}>
@@ -48,7 +48,7 @@ const Contact = () => {
         >
           <h2 className={`text-4xl md:text-5xl font-bold mb-4 ${textPrimary}`}>
             Contact{" "}
-            <span className="bg-gradient-to-r from-blue-500 via-cyan-500 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#9333EA] via-[#FF5A5F] to-[#EC4899] bg-clip-text text-transparent">
               Us
             </span>
           </h2>
@@ -77,11 +77,11 @@ const Contact = () => {
                   <div
                     className={`w-12 h-12 rounded-lg flex items-center justify-center border ${
                       isDark
-                        ? "bg-blue-500/20 border-blue-500/20"
-                        : "bg-blue-100 border-blue-200"
+                        ? "bg-[#EC4899]/20 border-[#EC4899]/20"
+                        : "bg-purple-100 border-purple-200"
                     }`}
                   >
-                    <Icon className="w-5 h-5 text-blue-500" />
+                    <Icon className="w-5 h-5 text-[#EC4899]" />
                   </div>
 
                   <div>
@@ -108,7 +108,7 @@ const Contact = () => {
               <input
                 type="text"
                 placeholder="Enter your name"
-                className={`w-full mt-1 px-4 py-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/30 ${inputBg}`}
+                className={`w-full mt-1 px-4 py-3 rounded-lg outline-none focus:ring-2 focus:ring-[#EC4899]/30 ${inputBg}`}
               />
             </div>
 
@@ -118,7 +118,7 @@ const Contact = () => {
               <input
                 type="email"
                 placeholder="Enter your email"
-                className={`w-full mt-1 px-4 py-3 rounded-lg outline-none focus:ring-2 focus:ring-blue-500/30 ${inputBg}`}
+                className={`w-full mt-1 px-4 py-3 rounded-lg outline-none focus:ring-2 focus:ring-[#EC4899]/30 ${inputBg}`}
               />
             </div>
 
@@ -128,7 +128,7 @@ const Contact = () => {
               <textarea
                 rows="4"
                 placeholder="Write your message..."
-                className={`w-full mt-1 px-4 py-3 rounded-lg outline-none resize-none focus:ring-2 focus:ring-blue-500/30 ${inputBg}`}
+                className={`w-full mt-1 px-4 py-3 rounded-lg outline-none resize-none focus:ring-2 focus:ring-[#EC4899]/30 ${inputBg}`}
               />
             </div>
 
@@ -136,7 +136,7 @@ const Contact = () => {
             <motion.button
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.95 }}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold shadow-lg shadow-blue-500/30"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white font-semibold shadow-lg shadow-[#EC4899]/30"
             >
               <Send className="w-4 h-4" />
               Send Message

@@ -4,7 +4,7 @@ import { useTheme } from "../context/ThemeContext"
 /**
  * CampusLoop logo
  * Mark: an open loop (the campus community, always connected) around a
- * graduation cap, with a cyan node where the loop opens — students joining in.
+ * graduation cap, with a glowing accent node where the loop opens.
  */
 export const LogoMark = ({ size = 40, className = "" }) => {
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, "")
@@ -18,13 +18,13 @@ export const LogoMark = ({ size = 40, className = "" }) => {
       fill="none"
       role="img"
       aria-label="CampusLoop logo"
-      className={`shrink-0 drop-shadow-[0_6px_16px_rgba(37,99,235,0.35)] ${className}`}
+      className={`shrink-0 drop-shadow-[0_6px_16px_rgba(236,72,153,0.38)] ${className}`}
     >
       <defs>
         <linearGradient id={gradId} x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#2563EB" />
-          <stop offset="0.55" stopColor="#4F46E5" />
-          <stop offset="1" stopColor="#9333EA" />
+          <stop stopColor="#9333EA" />
+          <stop offset="0.55" stopColor="#EC4899" />
+          <stop offset="1" stopColor="#FF5A5F" />
         </linearGradient>
       </defs>
 
@@ -48,11 +48,11 @@ export const LogoMark = ({ size = 40, className = "" }) => {
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <line x1="30.5" y1="21.5" x2="30.5" y2="26" stroke="#67E8F9" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="30.5" cy="27.6" r="1.5" fill="#67E8F9" />
+      <line x1="30.5" y1="21.5" x2="30.5" y2="26" stroke="#FDE047" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="30.5" cy="27.6" r="1.5" fill="#FDE047" />
 
       {/* joining node */}
-      <circle cx="34" cy="13" r="2.5" fill="#22D3EE" stroke="#FFFFFF" strokeWidth="1.4" />
+      <circle cx="34" cy="13" r="2.5" fill="#FDE047" stroke="#FFFFFF" strokeWidth="1.4" />
     </svg>
   )
 }
@@ -66,7 +66,7 @@ const Logo = ({
 }) => {
   const { isDark } = useTheme()
   const mainColor =
-    tone === "light" || isDark ? "text-white" : "text-slate-800"
+    tone === "light" || isDark ? "text-white" : "text-[#1E0B36]"
 
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
@@ -74,14 +74,14 @@ const Logo = ({
       <span className="leading-none">
         <span className={`block font-extrabold tracking-tight ${textClassName}`}>
           <span className={mainColor}>Campus</span>
-          <span className="bg-linear-to-r from-blue-500 via-indigo-400 to-violet-500 bg-clip-text text-transparent">
+          <span className="bg-linear-to-r from-[#A855F7] via-[#EC4899] to-[#FF5A5F] bg-clip-text text-transparent">
             Loop
           </span>
         </span>
         {showTagline && (
           <span
             className={`mt-1 block text-[9px] font-semibold uppercase tracking-[0.24em] ${
-              tone === "light" || isDark ? "text-blue-300/80" : "text-slate-500"
+              tone === "light" || isDark ? "text-pink-300/80" : "text-[#6B21A8]/70"
             }`}
           >
             Learn · Trade · Connect

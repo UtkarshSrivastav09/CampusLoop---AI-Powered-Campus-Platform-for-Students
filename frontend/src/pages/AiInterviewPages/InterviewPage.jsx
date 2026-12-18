@@ -13,8 +13,8 @@ const InterviewPage = () => {
   return (
     <div className={`min-h-screen transition-all duration-300 ${
       isDark
-        ? 'bg-linear-to-br from-slate-950 via-blue-950 to-slate-950 text-white'
-        : 'bg-linear-to-br from-blue-50 via-white to-blue-50 text-black'
+        ? 'bg-linear-to-br from-[#0E021D] via-[#190730] to-[#0E021D] text-white'
+        : 'bg-linear-to-br from-[#FAF5FF] via-white to-[#FAF5FF] text-black'
     }`}>
       {step == 1  && (
         <div>

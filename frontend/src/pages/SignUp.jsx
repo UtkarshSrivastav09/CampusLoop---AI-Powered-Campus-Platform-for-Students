@@ -56,19 +56,19 @@ const SignUp = () => {
   const [errors, setErrors] = useState({})
 
   /* ---------- THEME ---------- */
-  const labelText = isDark ? "text-slate-300" : "text-slate-700"
+  const labelText = isDark ? "text-fuchsia-200" : "text-[#3B0764]"
 
   const inputClass = (hasError, extra = "pr-4") =>
-    `w-full pl-11 ${extra} py-3 rounded-xl border transition-all duration-200 outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 ${
+    `w-full pl-11 ${extra} py-3 rounded-xl border transition-all duration-200 outline-none focus:ring-4 focus:ring-[#EC4899]/15 focus:border-[#EC4899] ${
       hasError
         ? "border-red-500"
         : isDark
-          ? "bg-slate-900/70 border-slate-700/70 text-white placeholder:text-slate-500 hover:border-slate-600"
-          : "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-slate-300"
+          ? "bg-[#190730]/70 border-fuchsia-800/70 text-white placeholder:text-slate-500 hover:border-slate-600"
+          : "bg-[#FAF5FF] border-fuchsia-200 text-[#190730] placeholder:text-purple-300 hover:border-fuchsia-200"
     }`
 
   const iconClass = `absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none ${
-    isDark ? "text-slate-500" : "text-slate-400"
+    isDark ? "text-slate-500" : "text-purple-300"
   }`
 
   /* ---------- INPUT ---------- */
@@ -213,8 +213,8 @@ const SignUp = () => {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className={`absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 hover:text-blue-500 transition ${
-                isDark ? "text-slate-400" : "text-slate-500"
+              className={`absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 hover:text-[#EC4899] transition ${
+                isDark ? "text-purple-300" : "text-slate-500"
               }`}
             >
               {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -226,7 +226,7 @@ const SignUp = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full cursor-pointer bg-linear-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] active:translate-y-0 text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none mt-1"
+          className="w-full cursor-pointer bg-linear-to-r from-[#9333EA] to-[#EC4899] hover:from-[#9333EA] hover:to-[#9333EA] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#EC4899]/35 active:scale-[0.99] active:translate-y-0 text-white font-semibold py-3 rounded-xl shadow-lg shadow-[#EC4899]/25 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none mt-1"
         >
           {loading ? "Creating..." : "Create Account"}
         </button>
@@ -234,11 +234,11 @@ const SignUp = () => {
 
       {/* DIVIDER */}
       <div className="flex items-center my-6">
-        <div className={`flex-1 border-t ${isDark ? "border-slate-800" : "border-slate-200"}`} />
-        <span className={`px-3 text-xs tracking-wide whitespace-nowrap ${isDark ? "text-slate-500" : "text-slate-400"}`}>
+        <div className={`flex-1 border-t ${isDark ? "border-[#240B47]" : "border-fuchsia-200"}`} />
+        <span className={`px-3 text-xs tracking-wide whitespace-nowrap ${isDark ? "text-slate-500" : "text-purple-300"}`}>
           OR CONTINUE WITH
         </span>
-        <div className={`flex-1 border-t ${isDark ? "border-slate-800" : "border-slate-200"}`} />
+        <div className={`flex-1 border-t ${isDark ? "border-[#240B47]" : "border-fuchsia-200"}`} />
       </div>
 
       {/* GOOGLE */}
@@ -246,7 +246,7 @@ const SignUp = () => {
         type="button"
         onClick={handleGoogleSignup}
         disabled={loading || googleLoading}
-        className="w-full cursor-pointer py-3 rounded-xl flex items-center justify-center gap-3 bg-white text-slate-700 font-medium border border-slate-300 shadow-sm hover:bg-slate-50 hover:shadow-md hover:border-blue-400 hover:-translate-y-0.5 active:scale-[0.99] active:translate-y-0 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none"
+        className="w-full cursor-pointer py-3 rounded-xl flex items-center justify-center gap-3 bg-white text-[#3B0764] font-medium border border-fuchsia-200 shadow-sm hover:bg-[#FAF5FF] hover:shadow-md hover:border-pink-400 hover:-translate-y-0.5 active:scale-[0.99] active:translate-y-0 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none"
       >
         <GoogleIcon />
         {googleLoading ? "Connecting..." : "Continue with Google"}

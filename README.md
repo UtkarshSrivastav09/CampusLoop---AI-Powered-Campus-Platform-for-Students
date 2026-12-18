@@ -1,6 +1,6 @@
 # 🚀 CampusLoop — AI-Powered Campus Platform for Students
 
-**CampusLoop** is a full-stack **MERN + AI campus platform** that brings essential student services together into one unified web application — combining **Lost & Found management, a peer-to-peer Student Marketplace, real-time messaging, AI-generated study notes, and voice-enabled AI interview practice**.
+**CampusLoop** is a full-stack **MERN + AI campus platform** that brings essential student services together into one unified web application — combining **Lost & Found management, auto-refreshed live Jobs & Internships (20+ LPA), real-time messaging, AI-generated study notes, and voice-enabled AI interview practice**.
 
 ---
 
@@ -17,12 +17,13 @@
 * Instant **topic-based study notes** with structured formatting
 * Automatic **Mermaid diagrams and Recharts visualizations**
 * **Markdown & PDF export support**
-* **Credit-based generation system** with **Stripe** checkout integration
+* **100% free** — unlimited generation for signed-in students, no charges
 
-### 🛒 Campus Marketplace
-* Post items for sale within the campus community
-* Browse, search, and view detailed item listings
-* Manage user listings and contact sellers directly
+### 💼 Jobs & Internships (20+ LPA)
+* **Live listings auto-fetched** every hour from Adzuna (India) + RemoteOK into MongoDB — expired jobs hide themselves
+* Search & filters: role/company, type, workplace, package (20+ LPA default), sorting
+* One-tap **Apply** (official link) + free **AI Interview practice** from every job card
+* Signed-in users can post verified campus drives (`/jobs/add`); page auto-refreshes every minute
 
 ### 🔍 Lost & Found System
 * Post lost or found campus items with image uploads (**Cloudinary**)
@@ -36,9 +37,9 @@
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 19, Vite, Tailwind CSS v4, Redux Toolkit, React Router, Framer Motion, Axios, Recharts, Mermaid, Firebase Auth |
-| **Backend** | Node.js, Express 5, Socket.IO, Mongoose, JWT, Multer, Cloudinary, Stripe, PDF.js |
+| **Backend** | Node.js, Express 5, Socket.IO, Mongoose, JWT, Multer, Cloudinary, PDF.js |
 | **Database** | MongoDB |
-| **AI Integrations** | Google Gemini API, OpenRouter API, Web Speech API |
+| **AI Integrations** | Groq API (`qwen/qwen3.8-27b` / `openai/gpt-oss-120b`), Web Speech API |
 | **Deployment** | Vercel (Frontend), Node/Render (Backend) |
 
 ---
@@ -49,11 +50,11 @@
 CampusLoop/
 ├── backend/
 │   ├── config/          # MongoDB connection, Cloudinary, JWT & prompt builder
-│   ├── controllers/     # Auth, Notes, Interview, Marketplace, Lost & Found, Chat, Credits
+│   ├── controllers/     # Auth, Notes, Interview, Jobs, Lost & Found, Chat
 │   ├── middlewares/     # JWT auth guard & Multer upload handler
-│   ├── models/          # Mongoose schemas (User, Item, MarketplaceItem, Notes, Interview, etc.)
+│   ├── models/          # Mongoose schemas (User, Item, Job, Notes, Interview, etc.)
 │   ├── routes/          # Express REST API routes
-│   ├── services/        # Gemini & OpenRouter AI service wrappers
+│   ├── services/        # Groq AI & live job sync service wrappers
 │   ├── index.js         # Express app entry point
 │   ├── socket.js        # Socket.IO real-time server
 │   ├── .env.example     # Backend environment template
@@ -98,7 +99,7 @@ cp backend/.env.example backend/.env
 # Frontend
 cp frontend/.env.example frontend/.env
 ```
-Fill in your MongoDB, JWT, Cloudinary, Gemini/OpenRouter, Stripe, and Firebase credentials in the `.env` files.
+Fill in your MongoDB, JWT, Cloudinary, Groq (`GROQ_API_KEY` from console.groq.com), Firebase, and Adzuna (`ADZUNA_APP_ID`/`ADZUNA_APP_KEY` in `backend/.env`, free at developer.adzuna.com) credentials in the `.env` files.
 
 ### 3. Run the Backend
 ```bash

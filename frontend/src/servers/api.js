@@ -7,9 +7,7 @@ import { setClaims, setMyClaims } from "../redux/claimSlice";
 // Declare API URL BEFORE axios uses it (prevents TDZ issues in production bundles)
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV
-    ? "http://localhost:4000"
-    : "https://campussync-e49n.onrender.com")
+  "http://localhost:4000"
 ).replace(/\/$/, "");
 
 const serverUrl = API_BASE_URL;
@@ -159,71 +157,36 @@ export const fetchMyClaims = async (dispatch) => {
   }
 }
 
-export const fetchMarketplaceItems = async (dispatch, filters = {}) => {
+/* ---------------- Jobs & Internships (auto-refreshed live listings) ---------------- */
+export const fetchJobs = async (filters = {}) => {
   try {
     const params = new URLSearchParams()
-    if (filters.category && filters.category !== "all") {
-      params.append("category", filters.category)
-    }
-    if (filters.search) {
-      params.append("search", filters.search)
-    }
-    if (filters.status) {
-      params.append("status", filters.status)
-    }
-    if (filters.page) {
-      params.append("page", filters.page)
-    }
-    if (filters.limit) {
-      params.append("limit", filters.limit)
-    }
-
-    const res = await axios.get(`${serverUrl}/api/marketplace?${params.toString()}`, {
+    if (filters.q) params.append("q", filters.q)
+    if (filters.type && filters.type !== "all") params.append("type", filters.type)
+    if (filters.workplace && filters.workplace !== "all") params.append("workplace", filters.workplace)
+    if (filters.minLpa) params.append("minLpa", filters.minLpa)
+    if (filters.sort) params.append("sort", filters.sort)
+    if (filters.limit) params.append("limit", filters.limit)
+    const query = params.toString()
+    const res = await axios.get(`${serverUrl}/api/jobs${query ? `?${query}` : ""}`, {
       withCredentials: true,
     })
-
-    // dispatch is optional: Home-page sections pass null for local state.
-    if (dispatch) {
-      const { setMarketplaceItems } = await import("../redux/marketplaceSlice")
-      dispatch(setMarketplaceItems(res.data))
-    }
-    return res.data
+    return res.data // { jobs, total, lastFetchedAt, serverTime }
   } catch (err) {
-    console.error("Fetch marketplace items failed", err)
-    return { items: [] }
+    console.error("Fetch jobs failed", err)
+    return { jobs: [], total: 0 }
   }
 }
 
-export const deleteMarketplaceItem = async (id) => {
+export const createJob = async (payload) => {
   try {
-    const res = await axios.delete(`${serverUrl}/api/marketplace/${id}`, { withCredentials: true })
-    return res.data
-  } catch (error) {
-    return { error: true, message: error.response?.data?.message || 'Delete failed' }
-  }
-}
-
-export const updateMarketplaceItem = async (id, payload) => {
-  try {
-    const isFormData = typeof FormData !== 'undefined' && payload instanceof FormData
-    const config = { withCredentials: true }
-    if (!isFormData) config.headers = { 'Content-Type': 'application/json' }
-    const res = await axios.put(`${serverUrl}/api/marketplace/${id}`, payload, config)
-    return res.data
-  } catch (error) {
-    return { error: true, message: error.response?.data?.message || 'Update failed' }
-  }
-}
-
-export const fetchMarketplaceItemById = async (id) => {
-  try {
-    const res = await axios.get(`${serverUrl}/api/marketplace/${id}`, {
+    const res = await axios.post(`${serverUrl}/api/jobs`, payload, {
       withCredentials: true,
+      headers: { "Content-Type": "application/json" },
     })
     return res.data
-  } catch (err) {
-    console.error("Fetch marketplace item failed", err)
-    throw err
+  } catch (error) {
+    return { error: true, message: error.response?.data?.message || "Failed to post job" }
   }
 }
 

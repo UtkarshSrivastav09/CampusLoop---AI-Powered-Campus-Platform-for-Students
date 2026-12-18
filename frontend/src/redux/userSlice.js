@@ -17,14 +17,9 @@ const userSlice = createSlice({
         },
         setAuthChecked:(state,action)=>{
             state.authChecked = action.payload ?? true
-        },
-        updateCreadits:(state,action)=>{
-            if(state.userData){
-                state.userData.credits = action.payload
-            }
         }
     }
 })
 
-export const {setUserData,setAuthChecked,updateCreadits}= userSlice.actions
+export const {setUserData,setAuthChecked}= userSlice.actions
 export default userSlice.reducer

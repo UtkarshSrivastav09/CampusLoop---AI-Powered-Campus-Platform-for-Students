@@ -9,28 +9,26 @@ import {
 } from "react-icons/fa"
 import axios from "axios"
 import toast from "react-hot-toast"
-import { useDispatch, useSelector } from "react-redux"
-import { updateCreadits } from "../../redux/userSlice"
+import { useSelector } from "react-redux"
 import { serverUrl } from "../../main"
 import { useTheme } from "../../context/ThemeContext"
 
 const features = [
   {
-    icon: <FaUserTie className="text-blue-600 text-xl" />,
+    icon: <FaUserTie className="text-[#9333EA] text-xl" />,
     text: "Choose Role & Experience",
   },
   {
-    icon: <FaMicrophoneAlt className="text-blue-600 text-xl" />,
+    icon: <FaMicrophoneAlt className="text-[#9333EA] text-xl" />,
     text: "Smart Voice Interview",
   },
   {
-    icon: <FaChartLine className="text-blue-600 text-xl" />,
+    icon: <FaChartLine className="text-[#9333EA] text-xl" />,
     text: "Performance Analytics",
   },
 ]
 
 const Step1SetUp = ({ onStart }) => {
-  const dispatch = useDispatch()
   const userData = useSelector((state) => state.user.userData)
   const { isDark } = useTheme()
 
@@ -123,10 +121,6 @@ const Step1SetUp = ({ onStart }) => {
 
       toast.success("Interview ready! Let's go.", { id: toastId })
 
-      if (result.data.remainingCredits !== undefined) {
-        dispatch(updateCreadits(result.data.remainingCredits))
-      }
-
       onStart(result.data.interview)
 
     } catch (error) {
@@ -155,16 +149,16 @@ const Step1SetUp = ({ onStart }) => {
         >
 
           <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
-            isDark ? "bg-blue-500/15 text-blue-300 border-blue-500/30" : "bg-blue-50 text-blue-700 border-blue-100"
+            isDark ? "bg-[#EC4899]/15 text-pink-300 border-[#EC4899]/30" : "bg-[#FAF5FF] text-[#BE185D] border-purple-100"
           }`}>
             AI Interview Setup
           </span>
 
-          <h2 className={`text-3xl sm:text-4xl font-bold leading-tight ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+          <h2 className={`text-3xl sm:text-4xl font-bold leading-tight ${isDark ? "text-fuchsia-50" : "text-[#190730]"}`}>
             Start Your AI Interview
           </h2>
 
-          <p className={`text-sm sm:text-base max-w-xl ${isDark ? "text-slate-300" : "text-slate-600"}`}>
+          <p className={`text-sm sm:text-base max-w-xl ${isDark ? "text-fuchsia-200" : "text-[#4C1D95]"}`}>
             Practice real interview scenarios powered by AI.
             Improve communication, technical skills, and confidence.
           </p>
@@ -176,11 +170,11 @@ const Step1SetUp = ({ onStart }) => {
                 key={index}
                 whileHover={{ y: -4 }}
                 className={`rounded-xl border p-4 shadow-sm transition-all duration-300 ${
-                  isDark ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"
+                  isDark ? "border-fuchsia-800 bg-[#190730]" : "border-fuchsia-200 bg-white"
                 }`}
               >
                 <div className="mb-2">{item.icon}</div>
-                <span className={`text-xs sm:text-sm font-medium ${isDark ? "text-slate-200" : "text-slate-700"}`}>
+                <span className={`text-xs sm:text-sm font-medium ${isDark ? "text-fuchsia-200" : "text-[#3B0764]"}`}>
                   {item.text}
                 </span>
               </motion.div>
@@ -196,11 +190,11 @@ const Step1SetUp = ({ onStart }) => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.45 }}
           className={`relative overflow-hidden rounded-2xl border p-6 sm:p-7 shadow-lg transition-all duration-300 ${
-            isDark ? "border-slate-700 bg-slate-900/95" : "border-slate-200 bg-white/95"
+            isDark ? "border-fuchsia-800 bg-[#190730]/95" : "border-fuchsia-200 bg-white/95"
           }`}
         >
           <div className={`absolute -top-24 -right-24 h-56 w-56 rounded-full blur-3xl ${
-            isDark ? "bg-blue-500/20" : "bg-blue-100/60"
+            isDark ? "bg-[#EC4899]/20" : "bg-purple-100/60"
           }`} />
 
           <div className="relative space-y-5">
@@ -208,7 +202,7 @@ const Step1SetUp = ({ onStart }) => {
             {/* ROLE */}
 
             <div>
-              <label className={`text-sm font-semibold ${isDark ? "text-slate-200" : "text-slate-700"}`}>
+              <label className={`text-sm font-semibold ${isDark ? "text-fuchsia-200" : "text-[#3B0764]"}`}>
                 Job Role
               </label>
 
@@ -217,8 +211,8 @@ const Step1SetUp = ({ onStart }) => {
                 placeholder="Frontend Developer"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className={`w-full mt-1 p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all duration-300 ${
-                  isDark ? "border-slate-700 bg-slate-800 text-slate-100" : "border-slate-300 bg-white text-slate-900"
+                className={`w-full mt-1 p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-[#EC4899]/30 focus:border-[#EC4899] transition-all duration-300 ${
+                  isDark ? "border-fuchsia-800 bg-[#240B47] text-fuchsia-50" : "border-fuchsia-200 bg-white text-[#190730]"
                 }`}
               />
             </div>
@@ -227,15 +221,15 @@ const Step1SetUp = ({ onStart }) => {
             {/* EXPERIENCE */}
 
             <div>
-              <label className={`text-sm font-semibold ${isDark ? "text-slate-200" : "text-slate-700"}`}>
+              <label className={`text-sm font-semibold ${isDark ? "text-fuchsia-200" : "text-[#3B0764]"}`}>
                 Experience Level
               </label>
 
               <select
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
-                className={`w-full mt-1 p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all duration-300 ${
-                  isDark ? "border-slate-700 bg-slate-800 text-slate-100" : "border-slate-300 bg-white text-slate-900"
+                className={`w-full mt-1 p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-[#EC4899]/30 focus:border-[#EC4899] transition-all duration-300 ${
+                  isDark ? "border-fuchsia-800 bg-[#240B47] text-fuchsia-50" : "border-fuchsia-200 bg-white text-[#190730]"
                 }`}
               >
                 <option value="">Select Experience</option>
@@ -250,15 +244,15 @@ const Step1SetUp = ({ onStart }) => {
             {/* MODE */}
 
             <div>
-              <label className={`text-sm font-semibold ${isDark ? "text-slate-200" : "text-slate-700"}`}>
+              <label className={`text-sm font-semibold ${isDark ? "text-fuchsia-200" : "text-[#3B0764]"}`}>
                 Interview Mode
               </label>
 
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
-                className={`w-full mt-1 p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all duration-300 ${
-                  isDark ? "border-slate-700 bg-slate-800 text-slate-100" : "border-slate-300 bg-white text-slate-900"
+                className={`w-full mt-1 p-2.5 border rounded-lg outline-none focus:ring-2 focus:ring-[#EC4899]/30 focus:border-[#EC4899] transition-all duration-300 ${
+                  isDark ? "border-fuchsia-800 bg-[#240B47] text-fuchsia-50" : "border-fuchsia-200 bg-white text-[#190730]"
                 }`}
               >
                 <option value="">Select Mode</option>
@@ -272,18 +266,18 @@ const Step1SetUp = ({ onStart }) => {
             {/* RESUME */}
 
             <div>
-              <label className={`text-sm font-semibold ${isDark ? "text-slate-200" : "text-slate-700"}`}>
+              <label className={`text-sm font-semibold ${isDark ? "text-fuchsia-200" : "text-[#3B0764]"}`}>
                 Upload Resume (PDF)
               </label>
 
               <label
                 htmlFor="resume-upload"
-                className={`mt-2 flex items-center justify-center gap-2 w-full border border-dashed rounded-lg p-3.5 cursor-pointer transition-all duration-300 hover:border-blue-500 ${
-                  isDark ? "border-slate-700 hover:bg-blue-500/10" : "border-slate-300 hover:bg-blue-50"
+                className={`mt-2 flex items-center justify-center gap-2 w-full border border-dashed rounded-lg p-3.5 cursor-pointer transition-all duration-300 hover:border-[#EC4899] ${
+                  isDark ? "border-fuchsia-800 hover:bg-[#EC4899]/10" : "border-fuchsia-200 hover:bg-[#FAF5FF]"
                 }`}
               >
-                <FaFileUpload className="text-blue-600 text-lg" />
-                <span className={`text-sm font-medium truncate ${isDark ? "text-slate-200" : "text-slate-700"}`}>
+                <FaFileUpload className="text-[#9333EA] text-lg" />
+                <span className={`text-sm font-medium truncate ${isDark ? "text-fuchsia-200" : "text-[#3B0764]"}`}>
                   {resume ? resume.name : "Choose your resume file"}
                 </span>
               </label>
@@ -313,7 +307,7 @@ const Step1SetUp = ({ onStart }) => {
                   }}
                   disabled={analysing}
                   className={`mt-3 text-white px-5 py-2 rounded-lg disabled:opacity-70 transition-all duration-300 ${
-                    isDark ? "bg-slate-700 hover:bg-slate-600" : "bg-slate-900 hover:bg-slate-800"
+                    isDark ? "bg-fuchsia-800 hover:bg-slate-600" : "bg-[#190730] hover:bg-[#240B47]"
                   }`}
                 >
                   {analysing ? "Analyzing..." : "Analyze Resume"}
@@ -334,14 +328,14 @@ const Step1SetUp = ({ onStart }) => {
             {analysisDone && (
 
               <div className={`border rounded-xl p-3.5 space-y-3 transition-all duration-300 ${
-                isDark ? "border-blue-500/30 bg-blue-500/10" : "border-blue-100 bg-blue-50/50"
+                isDark ? "border-[#EC4899]/30 bg-[#EC4899]/10" : "border-purple-100 bg-[#FAF5FF]/50"
               }`}>
 
                 {/* SKILLS */}
 
                 <div>
 
-                  <p className={`text-sm font-semibold mb-2 ${isDark ? "text-slate-100" : "text-slate-800"}`}>
+                  <p className={`text-sm font-semibold mb-2 ${isDark ? "text-fuchsia-50" : "text-[#240B47]"}`}>
                     Detected Skills
                   </p>
 
@@ -351,7 +345,7 @@ const Step1SetUp = ({ onStart }) => {
                       <span
                         key={index}
                         className={`px-2 py-1 text-xs rounded-full ${
-                          isDark ? "bg-blue-500/20 text-blue-200" : "bg-blue-100 text-blue-700"
+                          isDark ? "bg-[#EC4899]/20 text-purple-200" : "bg-purple-100 text-[#BE185D]"
                         }`}
                       >
                         {skill}
@@ -369,11 +363,11 @@ const Step1SetUp = ({ onStart }) => {
 
                   <div>
 
-                    <p className={`text-sm font-semibold mb-1 ${isDark ? "text-slate-100" : "text-slate-800"}`}>
+                    <p className={`text-sm font-semibold mb-1 ${isDark ? "text-fuchsia-50" : "text-[#240B47]"}`}>
                       Projects
                     </p>
 
-                    <ul className={`text-sm list-disc ml-4 ${isDark ? "text-slate-300" : "text-slate-700"}`}>
+                    <ul className={`text-sm list-disc ml-4 ${isDark ? "text-fuchsia-200" : "text-[#3B0764]"}`}>
 
                       {projects.map((project, index) => (
                         <li key={index}>{project}</li>
@@ -396,7 +390,7 @@ const Step1SetUp = ({ onStart }) => {
               whileTap={{ scale: 0.98 }}
               onClick={handleSubmit}
               disabled={!canStart}
-              className="w-full bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full bg-[#9333EA] text-white py-2.5 rounded-lg font-medium hover:bg-[#BE185D] disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? "Starting..." : "Start Interview"}
             </motion.button>

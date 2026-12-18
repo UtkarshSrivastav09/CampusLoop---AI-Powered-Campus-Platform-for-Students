@@ -33,10 +33,10 @@ const HeroExam = () => {
   const { isDark } = useTheme()
   const navigate = useNavigate();
   return (
-    <section className={`relative overflow-hidden ${isDark ? 'bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 text-white' : 'bg-gradient-to-b from-white via-blue-50 to-white text-slate-900'}`}>
+    <section className={`relative overflow-hidden ${isDark ? 'bg-gradient-to-b from-[#0E021D] via-[#190730] to-[#0E021D] text-white' : 'bg-gradient-to-b from-white via-[#FAF5FF] to-white text-[#190730]'}`}>
 
       {/* SOFT GLOW */}
-      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-blue-600/20 blur-[160px] rounded-full" />
+      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-[#9333EA]/20 blur-[160px] rounded-full" />
 
       <div className="relative max-w-7xl mx-auto px-6 pt-24 pb-20">
 
@@ -52,13 +52,13 @@ const HeroExam = () => {
             <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
               Create Smart
               <br />
-              <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#A855F7] via-pink-400 to-pink-300 bg-clip-text text-transparent">
                 AI Notes
               </span>{" "}
               in Seconds
             </h1>
 
-            <p className={`${isDark ? 'text-blue-200/90' : 'text-slate-600'} text-lg mb-8 max-w-lg`}>
+            <p className={`${isDark ? 'text-purple-200/90' : 'text-[#4C1D95]'} text-lg mb-8 max-w-lg`}>
               Generate exam-focused notes, diagrams, and revision-ready PDFs
               using AI — faster, cleaner and smarter.
             </p>
@@ -66,7 +66,7 @@ const HeroExam = () => {
             <motion.button onClick={()=>navigate("/note")}
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.95 }}
-              className="px-8 py-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 font-semibold shadow-lg shadow-blue-500/30"
+              className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white font-semibold shadow-lg shadow-[#EC4899]/30 cursor-pointer"
             >
               Get Started
             </motion.button>
@@ -98,20 +98,20 @@ const HeroExam = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * i }}
                 whileHover={{ y: -8, scale: 1.03 }}
-                className={`group rounded-2xl p-6 ${isDark ? 'bg-gradient-to-b from-white/5 to-white/0 border border-blue-500/20' : 'bg-gradient-to-b from-slate-100/50 to-slate-50/30 border border-blue-200/40'} backdrop-blur-xl shadow-lg ${isDark ? 'hover:shadow-blue-500/20' : 'hover:shadow-blue-200/20'} transition`}
+                className={`group rounded-2xl p-6 ${isDark ? 'bg-gradient-to-b from-white/5 to-white/0 border border-[#EC4899]/20' : 'bg-gradient-to-b from-fuchsia-50/50 to-[#FAF5FF]/30 border border-purple-200/40'} backdrop-blur-xl shadow-lg ${isDark ? 'hover:shadow-[#EC4899]/20' : 'hover:shadow-purple-200/20'} transition`}
               >
                 {/* ICON */}
-                <div className={`w-12 h-12 mb-4 rounded-xl ${isDark ? 'bg-gradient-to-br from-blue-500/20 to-indigo-500/20 border border-blue-500/20' : 'bg-gradient-to-br from-blue-200/40 to-indigo-200/30 border border-blue-300/40'} flex items-center justify-center group-hover:scale-110 transition`}>
-                  <Icon className={`w-6 h-6 ${isDark ? 'text-blue-400' : 'text-blue-600'}`} />
+                <div className={`w-12 h-12 mb-4 rounded-xl ${isDark ? 'bg-gradient-to-br from-[#9333EA]/20 to-[#EC4899]/20 border border-[#EC4899]/20' : 'bg-gradient-to-br from-purple-200/40 to-fuchsia-200/30 border border-pink-300/40'} flex items-center justify-center group-hover:scale-110 transition`}>
+                  <Icon className={`w-6 h-6 ${isDark ? 'text-pink-400' : 'text-[#9333EA]'}`} />
                 </div>
 
                 {/* TITLE */}
-                <h3 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                <h3 className={`font-semibold mb-2 ${isDark ? 'text-white' : 'text-[#190730]'}`}>
                   {f.title}
                 </h3>
 
                 {/* DESC */}
-                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-slate-600'} leading-relaxed`}>
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-[#4C1D95]'} leading-relaxed`}>
                   {f.desc}
                 </p>
               </motion.div>
@@ -119,19 +119,19 @@ const HeroExam = () => {
           })}
         </div>
 
-        {/* INFO SECTION - HOW TO USE, FEATURES, CREDITS */}
+        {/* INFO SECTION - HOW TO USE, FEATURES, FREE */}
         <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* HOW TO USE */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className={`p-6 rounded-lg ${isDark ? 'bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border border-blue-500/20' : 'bg-gradient-to-br from-blue-100/30 to-indigo-100/20 border border-blue-300/30'} backdrop-blur-xl`}
+            className={`p-6 rounded-lg ${isDark ? 'bg-gradient-to-br from-[#9333EA]/10 to-[#EC4899]/10 border border-[#EC4899]/20' : 'bg-gradient-to-br from-purple-100/30 to-pink-100/20 border border-pink-300/30'} backdrop-blur-xl`}
           >
-            <h3 className={`${isDark ? 'text-blue-300' : 'text-blue-700'} font-semibold mb-3 text-lg flex items-center gap-2`}>
+            <h3 className={`${isDark ? 'text-pink-300' : 'text-[#BE185D]'} font-semibold mb-3 text-lg flex items-center gap-2`}>
               <span className="text-xl">📝</span> How to Use
             </h3>
-            <ul className={`${isDark ? 'text-blue-200/80' : 'text-blue-700/80'} text-sm space-y-2 leading-relaxed`}>
+            <ul className={`${isDark ? 'text-purple-200/80' : 'text-[#BE185D]/80'} text-sm space-y-2 leading-relaxed`}>
               <li>✓ Enter your topic or subject</li>
               <li>✓ Select your class level & exam type</li>
               <li>✓ Choose optional diagrams or charts</li>
@@ -159,30 +159,31 @@ const HeroExam = () => {
             </ul>
           </motion.div>
 
-          {/* CREDITS SYSTEM */}
+          {/* FREE FOREVER */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className={`p-6 rounded-lg ${isDark ? 'bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border border-cyan-500/20' : 'bg-gradient-to-br from-cyan-100/30 to-blue-100/20 border border-cyan-300/30'} backdrop-blur-xl`}
+            className={`p-6 rounded-lg ${isDark ? 'bg-gradient-to-br from-[#FF5A5F]/15 to-[#EC4899]/10 border border-[#EC4899]/25' : 'bg-gradient-to-br from-pink-100/40 to-purple-100/30 border border-pink-300/40'} backdrop-blur-xl`}
           >
-            <h3 className={`${isDark ? 'text-cyan-300' : 'text-cyan-700'} font-semibold mb-3 text-lg flex items-center gap-2`}>
-              <span className="text-xl">💎</span> Credits System
+            <h3 className={`${isDark ? 'text-pink-300' : 'text-[#BE185D]'} font-semibold mb-3 text-lg flex items-center gap-2`}>
+              <span className="text-xl">🎉</span> Completely Free
             </h3>
-            <div className={`${isDark ? 'text-cyan-200/80' : 'text-cyan-700/80'} text-sm space-y-2`}>
+            <div className={`${isDark ? 'text-purple-100/85' : 'text-[#4C1D95]'} text-sm space-y-2`}>
               <p className="leading-relaxed">
-                <span className={`font-bold ${isDark ? 'text-cyan-300' : 'text-cyan-700'}`}>10 Credits</span> = 1 Note Generation
+                <span className={`font-bold ${isDark ? 'text-white' : 'text-[#1E0B36]'}`}>Unlimited notes</span> — generate as many as you need
               </p>
-              <div className={`${isDark ? 'bg-cyan-500/10 border border-cyan-500/20' : 'bg-cyan-100/20 border border-cyan-300/30'} rounded p-3`}>
-                <p className={`text-xs ${isDark ? 'text-cyan-300' : 'text-cyan-700'} font-semibold mb-1`}>Example:</p>
-                <p>Generate 10 notes = 100 credits</p>
+              <div className={`${isDark ? 'bg-[#190730]/80 border border-fuchsia-500/25' : 'bg-white/80 border border-fuchsia-200'} rounded-lg p-3`}>
+                <p className={`text-xs ${isDark ? 'text-pink-300' : 'text-[#BE185D]'} font-semibold mb-1`}>No charges, ever:</p>
+                <p>No charges, no balance, nothing to buy — just sign in and generate.</p>
               </div>
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`w-full mt-3 py-2 rounded-lg ${isDark ? 'bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30' : 'bg-cyan-200/20 border border-cyan-300/40 text-cyan-700 hover:bg-cyan-200/30'} transition text-sm font-medium`}
-              onClick={()=>navigate("/pricing")} >
-                💳 Buy Credits
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="w-full mt-3 py-2 rounded-lg bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white transition text-sm font-semibold shadow-md shadow-pink-500/20 cursor-pointer"
+                onClick={()=>navigate("/note")}
+              >
+                ✨ Generate Free Notes
               </motion.button>
             </div>
           </motion.div>
@@ -193,28 +194,38 @@ const HeroExam = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className={`mt-12 p-6 rounded-lg ${isDark ? 'bg-gradient-to-r from-blue-500/5 to-indigo-500/5 border border-blue-500/20' : 'bg-gradient-to-r from-blue-100/30 to-indigo-100/20 border border-blue-300/30'} backdrop-blur-xl`}
+          className={`mt-12 p-6 sm:p-7 rounded-2xl border backdrop-blur-xl ${
+            isDark
+              ? 'bg-[#190730]/90 border-fuchsia-500/25'
+              : 'bg-white border-fuchsia-200 shadow-sm'
+          }`}
         >
-          <h3 className={`${isDark ? 'text-blue-700' : 'text-blue-700'} font-semibold mb-4 text-lg flex items-center gap-2`}>
+          <h3 className={`${isDark ? 'text-white' : 'text-[#1E0B36]'} font-bold mb-4 text-lg flex items-center gap-2`}>
             <span className="text-xl">💡</span> Pro Tips for Better Results
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex gap-3 p-3 rounded-lg bg-white/5">
-              <span className="text-cyan-800 font-bold">1.</span>
-              <p className="text-blue-700 text-sm">Be specific with topics - "Photosynthesis Process in Plants" works better than just "Plants"</p>
-            </div>
-            <div className="flex gap-3 p-3 rounded-lg bg-white/5">
-              <span className="text-cyan-800 font-bold">2.</span>
-              <p className="text-blue-700 text-sm">Use Revision Mode for quick summaries before exams</p>
-            </div>
-            <div className="flex gap-3 p-3 rounded-lg bg-white/5">
-              <span className="text-cyan-800 font-bold">3.</span>
-              <p className="text-blue-700 text-sm">Enable Diagrams & Charts for better visual understanding</p>
-            </div>
-            <div className="flex gap-3 p-3 rounded-lg bg-white/5">
-              <span className="text-cyan-800 font-bold">4.</span>
-              <p className="text-blue-700 text-sm">Save all generated notes for future reference and revision</p>
-            </div>
+            {[
+              'Be specific with topics - "Photosynthesis Process in Plants" works better than just "Plants"',
+              'Use Revision Mode for quick summaries before exams',
+              'Enable Diagrams & Charts for better visual understanding',
+              'Save all generated notes for future reference and revision',
+            ].map((tip, idx) => (
+              <div
+                key={idx}
+                className={`flex items-start gap-3 p-3.5 rounded-xl border ${
+                  isDark
+                    ? 'bg-[#120424]/85 border-fuchsia-500/20'
+                    : 'bg-[#FAF5FF] border-fuchsia-200'
+                }`}
+              >
+                <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#9333EA] to-[#EC4899] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {idx + 1}
+                </span>
+                <p className={`text-sm leading-relaxed ${isDark ? 'text-purple-100' : 'text-[#3B0764]'}`}>
+                  {tip}
+                </p>
+              </div>
+            ))}
           </div>
         </motion.div>
 

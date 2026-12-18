@@ -64,25 +64,25 @@ const History = () => {
   /* ---------- COLORS ---------- */
 
   const pageBg = isDark
-    ? "bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950"
-    : "bg-gradient-to-br from-white via-blue-50 to-white"
+    ? "bg-gradient-to-br from-[#0E021D] via-[#190730] to-[#0E021D]"
+    : "bg-gradient-to-br from-white via-[#FAF5FF] to-white"
 
   const sidebarBg = isDark
-    ? "bg-slate-950 border-blue-500/20"
-    : "bg-white border-slate-200"
+    ? "bg-[#0E021D] border-[#EC4899]/20"
+    : "bg-white border-fuchsia-200"
 
   const itemIdle = isDark
-    ? "bg-slate-900/60 border-blue-500/20 hover:bg-blue-500/10"
-    : "bg-white border-slate-200 hover:bg-blue-50"
+    ? "bg-[#190730]/60 border-[#EC4899]/20 hover:bg-[#EC4899]/10"
+    : "bg-white border-fuchsia-200 hover:bg-[#FAF5FF]"
 
   const itemActive = isDark
-    ? "bg-blue-600/20 border-blue-400"
-    : "bg-blue-100 border-blue-400"
+    ? "bg-[#9333EA]/20 border-pink-400"
+    : "bg-purple-100 border-pink-400"
 
-  const titleColor = isDark ? "text-slate-100" : "text-slate-900"
-  const dateColor = isDark ? "text-slate-400" : "text-slate-500"
-  const headerColor = isDark ? "text-blue-300" : "text-blue-600"
-  const emptyColor = isDark ? "text-slate-400" : "text-slate-500"
+  const titleColor = isDark ? "text-fuchsia-50" : "text-[#190730]"
+  const dateColor = isDark ? "text-purple-300" : "text-slate-500"
+  const headerColor = isDark ? "text-pink-300" : "text-[#9333EA]"
+  const emptyColor = isDark ? "text-purple-300" : "text-slate-500"
 
   return (
     <div className={`min-h-screen flex ${pageBg}`}>
@@ -91,10 +91,10 @@ const History = () => {
         <button
           onClick={() => setOpen(true)}
           className={`fixed top-20 left-4 z-50 p-2 rounded-lg border ${
-            isDark ? "bg-slate-900 border-blue-500/20" : "bg-white border-slate-300"
+            isDark ? "bg-[#190730] border-[#EC4899]/20" : "bg-white border-fuchsia-200"
           }`}
         >
-          <Menu className="w-5 h-5 text-blue-500" />
+          <Menu className="w-5 h-5 text-[#EC4899]" />
         </button>
       )}
 
@@ -128,7 +128,7 @@ const History = () => {
               </h3>
               {isMobile && (
                 <button onClick={() => setOpen(false)}>
-                  <X className="w-5 h-5 text-slate-400" />
+                  <X className="w-5 h-5 text-purple-300" />
                 </button>
               )}
             </div>
@@ -152,7 +152,7 @@ const History = () => {
                       {note.topic}
                     </p>
                     {activeNote?._id === note._id && (
-                      <ChevronRight className="w-4 h-4 text-blue-500" />
+                      <ChevronRight className="w-4 h-4 text-[#EC4899]" />
                     )}
                   </div>
 
@@ -163,7 +163,7 @@ const History = () => {
                   </div>
 
                   {/* FLAGS */}
-                  <div className="flex gap-2 mt-2 text-blue-500">
+                  <div className="flex gap-2 mt-2 text-[#EC4899]">
                     {note.includeDiagram && (
                       <span className="flex items-center gap-1 text-xs">
                         <GitBranch className="w-3 h-3" /> Diagram
@@ -193,7 +193,7 @@ const History = () => {
           {!activeNote && (
             <div className="h-[70vh] flex items-center justify-center text-center">
               <div>
-                <FileText className="w-14 h-14 mx-auto text-blue-400/40 mb-4" />
+                <FileText className="w-14 h-14 mx-auto text-pink-400/40 mb-4" />
                 <p className={emptyColor}>
                   Select a note from the sidebar
                 </p>
@@ -202,13 +202,18 @@ const History = () => {
           )}
 
           {loadingNote && (
-            <div className="text-center py-20 text-blue-500">
+            <div className="text-center py-20 text-[#EC4899]">
               Loading note...
             </div>
           )}
 
           {activeNote && !loadingNote && (
-            <FinalResult result={activeNote.content} />
+            <FinalResult
+              key={activeNote._id}
+              result={activeNote.content}
+              topic={activeNote.topic}
+              createdAt={activeNote.createdAt}
+            />
           )}
         </div>
       </div>

@@ -1,5 +1,7 @@
 import "./loadEnv.js"; // must stay first: loads backend/.env before anything reads process.env
-import express, { application } from "express"
+import express from "express"
+import path from "path";
+import { fileURLToPath } from "url";
 import mongoose from "mongoose";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -8,28 +10,31 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import userRouter from "./routes/userRoutes.js";
 import notesRouter from "./routes/generateRoute.js";
-import CreditRouter from "./routes/creditsRoutes.js";
-import { stripeWebhook } from "./controllers/credits.controllers.js";
 import itemRouter from "./routes/itemRoutes.js";
 import marketplaceRouter from "./routes/MarketRoues.js";
 
 import { app, server } from './socket.js';
 import messageRouter from './routes/messageRoutes.js';
 import interviewRouter from './routes/interviewRoute.js';
+import jobRouter from './routes/jobRoutes.js';
+import { startJobSync } from './services/jobFetch.services.js';
 
-// IMPORTANT: Stripe webhook must use raw body and be declared
-// before express.json()/urlencoded() middleware.
-app.post("/api/credits/webhook", express.raw({ type: "application/json" }), stripeWebhook)
+const backendDir = path.dirname(fileURLToPath(import.meta.url));
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
 app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ extended: true, limit: "5mb" }));
 app.use(cookieParser());
+app.use("/uploads", express.static(path.join(backendDir, "public", "uploads")));
 
 const allowedOrigins = [
   "http://localhost:5173",
-  process.env.CLIENT_URL,
-  "https://campus-sync-gamma.vercel.app",
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map((u) => u.trim()) : []),
+  ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(",").map((u) => u.trim()) : []),
 ].filter(Boolean);
 
 app.use(cors({
@@ -91,11 +96,11 @@ const PORT = process.env.PORT || 4000;
 
 app.use("/api/user", userRouter);
 app.use("/api/notes", notesRouter);
-app.use("/api/credits", CreditRouter);
 app.use("/api/item", itemRouter);
 app.use("/api/marketplace", marketplaceRouter);
 app.use("/api/message", messageRouter);
 app.use("/api/interview", interviewRouter)
+app.use("/api/jobs", jobRouter);
 
 // --- 404 + central error handler -----------------------------------------
 app.use((req, res) => {
@@ -123,6 +128,7 @@ app.use((err, req, res, next) => {
 // `npm run seed` (backend/seed/demoSeeder.js) — never on server startup.
 const startServer = async () => {
   await connectDb();
+  startJobSync(); // auto-fetch live jobs on startup + every JOB_SYNC_INTERVAL_HOURS
   server.listen(PORT, () => {
     console.log(`server is running on this PORT ${PORT}`);
   });

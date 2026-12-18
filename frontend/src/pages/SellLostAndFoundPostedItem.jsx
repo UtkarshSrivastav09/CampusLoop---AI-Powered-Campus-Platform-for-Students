@@ -24,18 +24,18 @@ const SellLostAndFoundPostedItem = () => {
 
   /* ---------- THEME ---------- */
   const pageBg = isDark
-    ? "bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 text-white"
-    : "bg-gradient-to-br from-white via-blue-50 to-white text-slate-900"
+    ? "bg-gradient-to-br from-[#0E021D] via-[#190730] to-[#0E021D] text-white"
+    : "bg-gradient-to-br from-white via-[#FAF5FF] to-white text-[#190730]"
 
   const cardBg = isDark
-    ? "bg-white/5 border-blue-500/20"
-    : "bg-white border-slate-200 shadow"
+    ? "bg-white/5 border-[#EC4899]/20"
+    : "bg-white border-fuchsia-200 shadow"
 
-  const subText = isDark ? "text-blue-300/70" : "text-slate-500"
+  const subText = isDark ? "text-pink-300/70" : "text-slate-500"
 
   const inputBg = isDark
-    ? "bg-slate-900/60 border-blue-500/20 text-white"
-    : "bg-white border-slate-300 text-slate-900"
+    ? "bg-[#190730]/60 border-[#EC4899]/20 text-white"
+    : "bg-white border-fuchsia-200 text-[#190730]"
 
   useEffect(() => {
     fetchItems(dispatch)
@@ -106,7 +106,7 @@ const SellLostAndFoundPostedItem = () => {
 
           <button
             onClick={() => navigate("/lost-found/add")}
-            className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium"
+            className="px-4 py-2 rounded-lg bg-[#9333EA] text-white text-sm font-medium"
           >
             + New
           </button>
@@ -125,7 +125,7 @@ const SellLostAndFoundPostedItem = () => {
             >
               <div className="grid md:grid-cols-[220px_1fr]">
                 {/* IMAGE */}
-                <div className={`relative overflow-hidden ${isDark ? "h-52 md:h-full bg-slate-900/60" : "h-52 md:h-full bg-slate-100"}`}>
+                <div className={`relative overflow-hidden ${isDark ? "h-52 md:h-full bg-[#190730]/60" : "h-52 md:h-full bg-fuchsia-50"}`}>
                   <ItemImage
                     src={it?.images?.[0]}
                     alt={it?.title || "item"}
@@ -184,7 +184,7 @@ const SellLostAndFoundPostedItem = () => {
 
                     <button
                       onClick={() => navigate(`/item/${it?._id}`)}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm"
+                      className="px-3 py-1.5 rounded-lg bg-[#9333EA] text-white text-sm"
                     >
                       View
                     </button>
@@ -192,7 +192,7 @@ const SellLostAndFoundPostedItem = () => {
 
                   {/* EDIT FORM */}
                   {editingId === it?._id && (
-                    <div className={isDark ? "mt-4 space-y-2 p-3 rounded-xl bg-slate-900/40" : "mt-4 space-y-2 p-3 rounded-xl bg-slate-50"}>
+                    <div className={isDark ? "mt-4 space-y-2 p-3 rounded-xl bg-[#190730]/40" : "mt-4 space-y-2 p-3 rounded-xl bg-[#FAF5FF]"}>
                       <input
                         value={form.title}
                         onChange={(e) =>
@@ -264,7 +264,7 @@ const SellLostAndFoundPostedItem = () => {
 
                         <button
                           onClick={cancelEdit}
-                          className="px-3 py-2 rounded-lg border border-slate-300 text-sm"
+                          className="px-3 py-2 rounded-lg border border-fuchsia-200 text-sm"
                         >
                           Cancel
                         </button>

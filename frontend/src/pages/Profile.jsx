@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import {
-  Edit, Mail, Phone, User, Camera, Trash2, BadgeCheck, Coins,
-  Tag, MapPin, Briefcase, History, ArrowUpRight, Sparkles, Check, X, Loader2, ImagePlus,
+  Edit, Mail, Phone, User, Camera, Trash2, BadgeCheck,
+  MapPin, Briefcase, History, ArrowUpRight, Sparkles, Check, X, Loader2, ImagePlus,
 } from "lucide-react"
 import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
@@ -10,7 +10,6 @@ import toast from "react-hot-toast"
 import {
   updateProfile,
   deleteProfileImage,
-  fetchMarketplaceItems,
   fetchItems,
 } from "../servers/api"
 import { useTheme } from "../context/ThemeContext"
@@ -19,7 +18,6 @@ import { LogoMark } from "../components/Logo"
 const Profile = () => {
   const { isDark } = useTheme()
   const { userData } = useSelector((state) => state.user)
-  const { items: marketplaceItems } = useSelector((state) => state.marketplace)
   const { itemData } = useSelector((state) => state.item)
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -42,22 +40,19 @@ const Profile = () => {
 
   /* ---------- THEME ---------- */
   const pageBg = isDark
-    ? "bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 text-white"
-    : "bg-gradient-to-br from-white via-blue-50 to-white text-slate-900"
+    ? "bg-gradient-to-br from-[#0E021D] via-[#190730] to-[#0E021D] text-white"
+    : "bg-gradient-to-br from-white via-[#FAF5FF] to-white text-[#190730]"
 
   const cardBg = isDark
-    ? "bg-white/5 border-blue-500/20 backdrop-blur-xl"
-    : "bg-white border-slate-200 shadow-xl shadow-blue-950/5"
+    ? "bg-white/5 border-[#EC4899]/20 backdrop-blur-xl"
+    : "bg-white border-fuchsia-200 shadow-xl shadow-[#190730]/5"
 
-  const labelText = isDark ? "text-blue-300/60" : "text-slate-500"
-  const valueText = isDark ? "text-blue-100" : "text-slate-800"
+  const labelText = isDark ? "text-pink-300/60" : "text-slate-500"
+  const valueText = isDark ? "text-purple-100" : "text-[#240B47]"
   const inputBg = isDark
-    ? "bg-slate-900/60 border-blue-500/25 text-blue-100 focus:border-blue-400"
-    : "bg-white border-slate-300 text-slate-900 focus:border-blue-500"
+    ? "bg-[#190730]/60 border-[#EC4899]/25 text-purple-100 focus:border-pink-400"
+    : "bg-white border-fuchsia-200 text-[#190730] focus:border-[#EC4899]"
 
-  const credits = userData?.credits ?? 0
-  const sellCount =
-    marketplaceItems?.filter((m) => m.seller?._id === userData?._id).length || 0
   const postCount =
     itemData?.filter((it) => it.postedBy?._id === userData?._id).length || 0
 
@@ -87,8 +82,6 @@ const Profile = () => {
   useEffect(() => {
     if (userData) {
       resetForm()
-      if (!marketplaceItems || marketplaceItems.length === 0)
-        fetchMarketplaceItems(dispatch, { category: "all" })
       if (!itemData || itemData.length === 0) fetchItems(dispatch)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -200,12 +193,12 @@ const Profile = () => {
 
   const quickCards = [
     {
-      title: "My Sell Items",
-      sub: "Open your listings",
-      count: sellCount,
-      icon: Tag,
+      title: "Jobs & Internships",
+      sub: "Live openings · 20+ LPA",
+      count: "20L+",
+      icon: Briefcase,
       tint: "bg-violet-500/15 text-violet-500",
-      to: "/all-sell-items",
+      to: "/jobs",
     },
     {
       title: "Lost & Found",
@@ -220,16 +213,16 @@ const Profile = () => {
       sub: "Practice with voice AI",
       count: "AI",
       icon: Briefcase,
-      tint: "bg-blue-500/15 text-blue-500",
+      tint: "bg-[#EC4899]/15 text-[#EC4899]",
       to: "/ai-interview/start",
     },
     {
-      title: "Credits",
-      sub: "AI notes & interviews",
-      count: credits,
-      icon: Coins,
-      tint: "bg-amber-500/15 text-amber-500",
-      to: "/pricing",
+      title: "AI Notes",
+      sub: "Free · unlimited",
+      count: "Free",
+      icon: Sparkles,
+      tint: "bg-emerald-500/15 text-emerald-500",
+      to: "/note",
     },
   ]
 
@@ -244,7 +237,7 @@ const Profile = () => {
         {/* ── BANNER CARD ─────────────────────────────────────────── */}
         <div className={`overflow-hidden rounded-3xl border ${cardBg}`}>
           <div
-            className={`relative h-36 overflow-hidden bg-linear-to-br from-blue-600 via-indigo-600 to-violet-600 sm:h-44 ${isEditing ? "cursor-pointer" : ""}`}
+            className={`relative h-36 overflow-hidden bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] sm:h-44 ${isEditing ? "cursor-pointer" : ""}`}
             onClick={() => isEditing && coverInputRef.current?.click()}
             title={isEditing ? "Click to change cover photo" : undefined}
           >
@@ -255,12 +248,12 @@ const Profile = () => {
                   alt="cover"
                   className="absolute inset-0 h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-linear-to-r from-slate-950/45 via-transparent to-slate-950/25" />
-                <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-slate-950/35 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-r from-[#0E021D]/45 via-transparent to-[#0E021D]/25" />
+                <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0E021D]/35 to-transparent" />
               </>
             ) : (
               <>
-                <div className="pointer-events-none absolute -top-16 -left-10 h-48 w-48 rounded-full bg-cyan-400/30 blur-2xl" />
+                <div className="pointer-events-none absolute -top-16 -left-10 h-48 w-48 rounded-full bg-pink-400/30 blur-2xl" />
                 <div className="pointer-events-none absolute top-6 right-24 h-10 w-10 rounded-full border-2 border-white/25" />
                 <div className="pointer-events-none absolute -right-4 -bottom-10 opacity-15">
                   <LogoMark size={170} />
@@ -275,7 +268,7 @@ const Profile = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={(e) => { e.stopPropagation(); handleRemoveCover(); }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/55 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur transition hover:bg-red-600/80"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0E021D]/55 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur transition hover:bg-red-600/80"
                   >
                     <Trash2 size={14} /> Remove cover
                   </motion.button>
@@ -284,7 +277,7 @@ const Profile = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={(e) => { e.stopPropagation(); coverInputRef.current?.click(); }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 shadow-lg transition hover:bg-blue-50"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#BE185D] shadow-lg transition hover:bg-[#FAF5FF]"
                 >
                   <ImagePlus size={14} /> {formData.coverImage ? "Change cover" : "Add cover photo"}
                 </motion.button>
@@ -293,7 +286,7 @@ const Profile = () => {
 
             {isEditing && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition hover:opacity-100">
-                <span className="rounded-full bg-slate-950/50 px-4 py-2 text-sm font-semibold text-white backdrop-blur">
+                <span className="rounded-full bg-[#0E021D]/50 px-4 py-2 text-sm font-semibold text-white backdrop-blur">
                   Change cover photo
                 </span>
               </div>
@@ -306,7 +299,7 @@ const Profile = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setIsEditing(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-lg transition hover:bg-blue-50"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#BE185D] shadow-lg transition hover:bg-[#FAF5FF]"
                 >
                   <Edit size={15} /> Edit profile
                 </motion.button>
@@ -325,7 +318,7 @@ const Profile = () => {
                     whileTap={{ scale: 0.95 }}
                     onClick={handleSave}
                     disabled={isSaving}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-lg transition hover:bg-blue-50 disabled:opacity-70"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#BE185D] shadow-lg transition hover:bg-[#FAF5FF] disabled:opacity-70"
                   >
                     {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
                     {isSaving ? "Saving…" : "Save"}
@@ -340,27 +333,27 @@ const Profile = () => {
             <div className="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
               <div className="relative w-fit">
                 <div
-                  className={`group relative rounded-full bg-linear-to-br from-cyan-400 via-blue-500 to-violet-500 p-1 shadow-xl shadow-blue-600/30 ${isEditing ? "cursor-pointer" : ""}`}
+                  className={`group relative rounded-full bg-linear-to-br from-pink-400 via-[#EC4899] to-violet-500 p-1 shadow-xl shadow-[#9333EA]/30 ${isEditing ? "cursor-pointer" : ""}`}
                   onClick={() => isEditing && fileInputRef.current?.click()}
                 >
                   {formData.profileImage ? (
                     <img loading="lazy" decoding="async"
                       src={formData.profileImage}
                       alt="profile"
-                      className="h-28 w-28 rounded-full border-4 border-white object-cover dark:border-slate-950 sm:h-32 sm:w-32"
+                      className="h-28 w-28 rounded-full border-4 border-white object-cover dark:border-[#0E021D] sm:h-32 sm:w-32"
                     />
                   ) : (
-                    <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-blue-500 to-indigo-600 text-4xl font-bold text-white dark:border-slate-950 sm:h-32 sm:w-32">
+                    <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-[#9333EA] to-[#EC4899] text-4xl font-bold text-white dark:border-[#0E021D] sm:h-32 sm:w-32">
                       {(formData.name || "U")[0]?.toUpperCase()}
                     </div>
                   )}
 
                   {isEditing && (
                     <>
-                      <div className="absolute inset-1 flex items-center justify-center gap-1 rounded-full bg-slate-950/50 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100">
+                      <div className="absolute inset-1 flex items-center justify-center gap-1 rounded-full bg-[#0E021D]/50 text-xs font-semibold text-white opacity-0 transition group-hover:opacity-100">
                         <Camera size={16} /> Change
                       </div>
-                      <span className="absolute right-1 bottom-1 flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white ring-2 ring-white dark:ring-slate-950">
+                      <span className="absolute right-1 bottom-1 flex h-8 w-8 items-center justify-center rounded-full bg-[#9333EA] text-white ring-2 ring-white dark:ring-[#0E021D]">
                         <Camera size={15} />
                       </span>
                     </>
@@ -368,27 +361,24 @@ const Profile = () => {
                 </div>
                 <span
                   title="Online"
-                  className="absolute right-2 bottom-2 h-4 w-4 rounded-full bg-emerald-400 ring-4 ring-white dark:ring-slate-900"
+                  className="absolute right-2 bottom-2 h-4 w-4 rounded-full bg-emerald-400 ring-4 ring-white dark:ring-[#190730]"
                 />
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/12 px-3 py-1.5 text-xs font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EC4899]/12 px-3 py-1.5 text-xs font-semibold text-[#9333EA] dark:bg-[#EC4899]/15 dark:text-pink-300">
                   <BadgeCheck size={14} /> CampusLoop Member
                 </span>
-                <button
-                  onClick={() => navigate("/pricing")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-600 transition hover:bg-amber-500/25 dark:text-amber-300"
-                >
-                  <Coins size={14} /> {credits} credits
-                </button>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
+                  <Sparkles size={14} /> Free forever
+                </span>
               </div>
             </div>
 
             <div className="mt-4">
               <h1 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
                 <span className="truncate">{formData.name || "Student"}</span>
-                <BadgeCheck size={20} className="shrink-0 text-blue-500" />
+                <BadgeCheck size={20} className="shrink-0 text-[#EC4899]" />
               </h1>
               <p className={`mt-1 flex items-center gap-1.5 text-sm ${labelText}`}>
                 <Mail size={14} className="shrink-0" />
@@ -435,18 +425,18 @@ const Profile = () => {
             />
 
             {/* completeness */}
-            <div className={`mt-6 rounded-2xl border p-4 ${isDark ? "border-blue-500/20 bg-slate-900/40" : "border-slate-200 bg-slate-50"}`}>
+            <div className={`mt-6 rounded-2xl border p-4 ${isDark ? "border-[#EC4899]/20 bg-[#190730]/40" : "border-fuchsia-200 bg-[#FAF5FF]"}`}>
               <div className="flex items-center justify-between text-sm">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
                   <Sparkles size={15} className="text-violet-500" /> Profile strength
                 </span>
-                <span className="font-bold text-blue-500">{completeness}%</span>
+                <span className="font-bold text-[#EC4899]">{completeness}%</span>
               </div>
-              <div className={`mt-2.5 h-2.5 overflow-hidden rounded-full ${isDark ? "bg-white/10" : "bg-slate-200"}`}>
+              <div className={`mt-2.5 h-2.5 overflow-hidden rounded-full ${isDark ? "bg-white/10" : "bg-fuchsia-200"}`}>
                 <motion.div
                   animate={{ width: `${completeness}%` }}
                   transition={{ duration: 0.7, ease: "easeOut" }}
-                  className="h-full rounded-full bg-linear-to-r from-cyan-400 via-blue-500 to-violet-500"
+                  className="h-full rounded-full bg-linear-to-r from-pink-400 via-[#EC4899] to-violet-500"
                 />
               </div>
               <p className={`mt-2 text-xs ${labelText}`}>
@@ -517,7 +507,7 @@ const Profile = () => {
                 <span className={`block text-xs ${labelText}`}>{c.sub}</span>
                 <ArrowUpRight
                   size={16}
-                  className="absolute top-4 right-4 text-blue-500 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                  className="absolute top-4 right-4 text-[#EC4899] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
                 />
               </motion.button>
             )
@@ -526,16 +516,16 @@ const Profile = () => {
 
         <button
           onClick={() => navigate("/ai-interview/history")}
-          className="group mt-4 flex w-full items-center gap-3 rounded-2xl border border-dashed border-blue-500/40 bg-blue-500/5 px-5 py-4 text-left transition hover:bg-blue-500/10"
+          className="group mt-4 flex w-full items-center gap-3 rounded-2xl border border-dashed border-[#EC4899]/40 bg-[#EC4899]/5 px-5 py-4 text-left transition hover:bg-[#EC4899]/10"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-500 transition-transform group-hover:scale-110">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EC4899]/15 text-[#EC4899] transition-transform group-hover:scale-110">
             <History size={19} />
           </span>
           <span className="flex-1">
             <span className="block text-sm font-semibold">Interview History</span>
             <span className={`block text-xs ${labelText}`}>See scores & feedback from your past AI mock interviews</span>
           </span>
-          <ArrowUpRight size={17} className="text-blue-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowUpRight size={17} className="text-[#EC4899] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </button>
 
         {/* brand strip */}
@@ -568,7 +558,7 @@ const FieldRow = ({
   placeholder,
 }) => (
   <div className="flex items-start gap-3">
-    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/12 text-blue-500 dark:bg-blue-500/15">
+    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EC4899]/12 text-[#EC4899] dark:bg-[#EC4899]/15">
       {icon}
     </div>
     <div className="min-w-0 flex-1">
@@ -580,7 +570,7 @@ const FieldRow = ({
           onChange={onChange}
           inputMode={inputMode}
           placeholder={placeholder}
-          className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition focus:ring-4 focus:ring-blue-500/15 ${inputBg}`}
+          className={`mt-1 w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition focus:ring-4 focus:ring-[#EC4899]/15 ${inputBg}`}
         />
       ) : (
         <p className={`mt-0.5 truncate text-sm font-medium ${valueText}`}>{value || "Not added yet"}</p>

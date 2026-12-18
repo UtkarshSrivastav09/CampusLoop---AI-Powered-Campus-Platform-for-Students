@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { SearchCheck, BookOpen, MessageCircle, Brain } from "lucide-react";
+import { SearchCheck, Briefcase, MessageCircle, Brain } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 
 const features = [
@@ -10,9 +10,9 @@ const features = [
     icon: SearchCheck,
   },
   {
-    title: "Book Marketplace",
-    desc: "Buy and sell textbooks with verified sellers. Find deals on your course materials.",
-    icon: BookOpen,
+    title: "Jobs & Internships",
+    desc: "Live openings refreshed automatically, filtered for 20+ LPA packages, with free AI interview practice.",
+    icon: Briefcase,
   },
   {
     title: "Real-Time Chat",
@@ -46,18 +46,18 @@ const WhyChooseCampusLoop = () => {
         <div className="absolute inset-0 flex justify-center">
           <div
             className={`w-60 h-60 sm:w-80 sm:h-80 md:w-96 md:h-96 blur-[140px] rounded-full ${
-              isDark ? "bg-blue-500/20" : "bg-blue-400/20"
+              isDark ? "bg-[#EC4899]/20" : "bg-pink-400/20"
             }`}
           />
         </div>
 
         <h2
           className={`relative text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 ${
-            isDark ? "text-white" : "text-slate-900"
+            isDark ? "text-white" : "text-[#190730]"
           }`}
         >
           Why Choose{" "}
-          <span className="bg-gradient-to-r from-blue-700 via-blue-500 to-indigo-500 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[#BE185D] via-[#EC4899] to-[#EC4899] bg-clip-text text-transparent">
             CampusLoop
           </span>
           ?
@@ -65,7 +65,7 @@ const WhyChooseCampusLoop = () => {
 
         <p
           className={`relative text-base sm:text-lg leading-relaxed px-4 ${
-            isDark ? "text-blue-200/90" : "text-slate-600"
+            isDark ? "text-purple-200/90" : "text-[#4C1D95]"
           }`}
         >
           Powerful features designed specifically for students to make campus
@@ -73,7 +73,7 @@ const WhyChooseCampusLoop = () => {
         </p>
 
         <div className="mt-6 sm:mt-8 flex justify-center">
-          <div className="h-[2px] w-20 sm:w-28 bg-gradient-to-r from-transparent via-blue-500 to-transparent rounded-full" />
+          <div className="h-[2px] w-20 sm:w-28 bg-gradient-to-r from-transparent via-[#EC4899] to-transparent rounded-full" />
         </div>
       </motion.div>
 
@@ -91,24 +91,24 @@ const WhyChooseCampusLoop = () => {
               whileHover={{ y: -8, scale: 1.03 }}
               className={`group relative rounded-2xl p-[1px] ${
                 isDark
-                  ? "bg-gradient-to-br from-blue-500/40 via-indigo-500/20 to-transparent"
-                  : "bg-gradient-to-br from-blue-200 via-indigo-200 to-transparent"
+                  ? "bg-gradient-to-br from-[#9333EA]/40 via-[#EC4899]/20 to-transparent"
+                  : "bg-gradient-to-br from-purple-200 via-fuchsia-200 to-transparent"
               }`}
             >
               {/* CARD */}
               <div
                 className={`h-full rounded-2xl backdrop-blur-xl p-6 relative overflow-hidden border ${
                   isDark
-                    ? "bg-slate-950/90 border-blue-500/10"
-                    : "bg-white border-slate-200 shadow-lg"
+                    ? "bg-[#0E021D]/90 border-[#EC4899]/10"
+                    : "bg-white border-fuchsia-200 shadow-lg"
                 }`}
               >
                 {/* HOVER GLOW */}
                 <div
                   className={`absolute inset-0 opacity-0 group-hover:opacity-40 transition duration-500 ${
                     isDark
-                      ? "bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-transparent"
-                      : "bg-gradient-to-br from-blue-100 via-indigo-100 to-transparent"
+                      ? "bg-gradient-to-br from-[#9333EA]/10 via-[#EC4899]/10 to-transparent"
+                      : "bg-gradient-to-br from-purple-100 via-pink-100 to-transparent"
                   }`}
                 />
 
@@ -116,8 +116,8 @@ const WhyChooseCampusLoop = () => {
                 <div
                   className={`w-12 h-12 rounded-lg flex items-center justify-center mb-4 ${
                     isDark
-                      ? "bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/40"
-                      : "bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md"
+                      ? "bg-gradient-to-br from-[#9333EA] to-[#EC4899] shadow-lg shadow-[#EC4899]/40"
+                      : "bg-gradient-to-br from-[#9333EA] to-[#EC4899] shadow-md"
                   }`}
                 >
                   <Icon className="text-white" size={22} />
@@ -126,7 +126,7 @@ const WhyChooseCampusLoop = () => {
                 {/* TITLE */}
                 <h3
                   className={`text-lg font-semibold mb-2 ${
-                    isDark ? "text-white" : "text-slate-900"
+                    isDark ? "text-white" : "text-[#190730]"
                   }`}
                 >
                   {f.title}
@@ -135,7 +135,7 @@ const WhyChooseCampusLoop = () => {
                 {/* DESC */}
                 <p
                   className={`text-sm leading-relaxed ${
-                    isDark ? "text-gray-300/90" : "text-slate-600"
+                    isDark ? "text-gray-300/90" : "text-[#4C1D95]"
                   }`}
                 >
                   {f.desc}

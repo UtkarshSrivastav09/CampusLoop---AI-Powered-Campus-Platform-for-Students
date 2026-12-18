@@ -30,24 +30,24 @@ const MyClaim = () => {
     <div
       className={`min-h-screen p-6 ${
         isDark
-          ? "bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 text-white"
-          : "bg-slate-50 text-slate-900"
+          ? "bg-gradient-to-b from-[#0E021D] via-[#190730] to-[#0E021D] text-white"
+          : "bg-[#FAF5FF] text-[#190730]"
       }`}
     >
       <div className="max-w-6xl mx-auto">
         {/* HEADER */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold">
-            My <span className="text-blue-500">Claims</span>
+            My <span className="text-[#EC4899]">Claims</span>
           </h1>
-          <p className={isDark ? "text-blue-200/80 text-sm" : "text-slate-600 text-sm"}>
+          <p className={isDark ? "text-purple-200/80 text-sm" : "text-[#4C1D95] text-sm"}>
             Track the status of items you claimed
           </p>
         </div>
 
         {/* EMPTY */}
         {myClaimData.length === 0 ? (
-          <div className={isDark ? "text-blue-300/70" : "text-slate-500"}>
+          <div className={isDark ? "text-pink-300/70" : "text-slate-500"}>
             No claims submitted yet.
           </div>
         ) : (
@@ -59,8 +59,8 @@ const MyClaim = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className={`rounded-2xl border p-5 ${
                   isDark
-                    ? "border-blue-500/20 bg-white/5"
-                    : "border-slate-200 bg-white shadow-sm"
+                    ? "border-[#EC4899]/20 bg-white/5"
+                    : "border-fuchsia-200 bg-white shadow-sm"
                 }`}
               >
                 {/* TOP */}
@@ -70,7 +70,7 @@ const MyClaim = () => {
                       {claim.item?.title || "Item"}
                     </h2>
 
-                    <p className={isDark ? "text-blue-200/70 text-sm" : "text-slate-500 text-sm"}>
+                    <p className={isDark ? "text-purple-200/70 text-sm" : "text-slate-500 text-sm"}>
                       {claim.item?.category} • {claim.item?.location}
                     </p>
 
@@ -122,7 +122,7 @@ const MyClaim = () => {
                       type={claim.item?.type}
                       description={claim.item?.description}
                       className={`mt-2 h-36 w-full rounded-lg border object-cover ${
-                        isDark ? "border-blue-500/20" : "border-slate-200"
+                        isDark ? "border-[#EC4899]/20" : "border-fuchsia-200"
                       }`}
                     />
                   </InfoPanel>
@@ -188,7 +188,7 @@ const MyClaim = () => {
                         src={claim.itemImage}
                         alt="claim"
                         className={`mt-2 max-h-36 rounded-lg border ${
-                          isDark ? "border-blue-500/20" : "border-slate-200"
+                          isDark ? "border-[#EC4899]/20" : "border-fuchsia-200"
                         }`}
                       />
                     )}
@@ -199,7 +199,7 @@ const MyClaim = () => {
                 <div
                   className={
                     isDark
-                      ? "mt-4 flex gap-4 text-xs text-blue-200/70"
+                      ? "mt-4 flex gap-4 text-xs text-purple-200/70"
                       : "mt-4 flex gap-4 text-xs text-slate-500"
                   }
                 >
@@ -222,15 +222,15 @@ const InfoPanel = ({ title, children, isDark }) => (
   <div
     className={`rounded-xl border p-4 ${
       isDark
-        ? "border-blue-500/20 bg-slate-900/40"
-        : "border-slate-200 bg-slate-50"
+        ? "border-[#EC4899]/20 bg-[#190730]/40"
+        : "border-fuchsia-200 bg-[#FAF5FF]"
     }`}
   >
     <h3
       className={
         isDark
-          ? "text-blue-200 text-sm font-semibold mb-3"
-          : "text-slate-700 text-sm font-semibold mb-3"
+          ? "text-purple-200 text-sm font-semibold mb-3"
+          : "text-[#3B0764] text-sm font-semibold mb-3"
       }
     >
       {title}
@@ -238,8 +238,8 @@ const InfoPanel = ({ title, children, isDark }) => (
     <div
       className={
         isDark
-          ? "space-y-2 text-sm text-blue-100/90"
-          : "space-y-2 text-sm text-slate-700"
+          ? "space-y-2 text-sm text-purple-100/90"
+          : "space-y-2 text-sm text-[#3B0764]"
       }
     >
       {children}
@@ -260,9 +260,9 @@ const ActionBtn = ({ icon, label, onClick, href, color }) => {
   const base =
     "px-3 py-2 rounded-lg text-white text-sm flex items-center gap-2"
   const colors = {
-    blue: "bg-blue-600 hover:bg-blue-500",
+    blue: "bg-[#9333EA] hover:bg-[#EC4899]",
     emerald: "bg-emerald-600 hover:bg-emerald-500",
-    indigo: "bg-indigo-600 hover:bg-indigo-500",
+    indigo: "bg-[#EC4899] hover:bg-[#EC4899]",
   }
 
   if (href)

@@ -31,21 +31,19 @@ export const themeSchema = z.object({
   theme: z.enum(["light", "dark"]),
 });
 
+const booleanFlag = z
+  .union([z.boolean(), z.enum(["true", "false", ""])])
+  .optional()
+  .transform((v) => v === true || v === "true")
+  .default(false);
+
 export const generateNotesSchema = z.object({
   topic: z.string().trim().min(1, "Topic is required").max(300),
   classLevel: z.string().trim().max(80).optional().default(""),
   examType: z.string().trim().max(80).optional().default(""),
-  revisionMode: z.string().trim().max(80).optional().default(""),
-  includeDiagram: z
-    .union([z.boolean(), z.enum(["true", "false"])])
-    .optional()
-    .transform((v) => v === true || v === "true")
-    .default(false),
-  includeChart: z
-    .union([z.boolean(), z.enum(["true", "false"])])
-    .optional()
-    .transform((v) => v === true || v === "true")
-    .default(false),
+  revisionMode: booleanFlag,
+  includeDiagram: booleanFlag,
+  includeChart: booleanFlag,
 });
 
 const ITEM_CATEGORIES = [

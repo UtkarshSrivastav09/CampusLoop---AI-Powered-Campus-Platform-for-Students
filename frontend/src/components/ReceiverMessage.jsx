@@ -1,45 +1,55 @@
-import React from "react";
+import React from "react"
+import { useTheme } from "../context/ThemeContext"
 
-const ReceiverMessage = ({ image, message, time }) => {
+const ReceiverMessage = ({ image, message, time, onImageClick }) => {
+  const { isDark } = useTheme()
+
   return (
-    <div className="flex w-full justify-start mb-3">
+    <div className="flex w-full justify-start mb-2.5">
       <div
-        className="
-          max-w-[75%]
-          bg-gray-200
-          text-gray-900
-          px-4 py-2
-          rounded-2xl rounded-tl-none
-          shadow-sm
-          flex flex-col gap-2
+        className={`
+          max-w-[78%] sm:max-w-[70%]
+          px-4 py-2.5
+          rounded-2xl rounded-bl-sm
+          border
+          flex flex-col gap-1.5
           break-words
-        "
+          ${
+            isDark
+              ? "bg-[#240B47] border-fuchsia-500/20 text-purple-50"
+              : "bg-[#FAF5FF] border-fuchsia-200 text-[#1E0B36]"
+          }
+        `}
       >
-        {/* Image Message */}
         {image && (
-          <img loading="lazy" decoding="async"
+          <img
+            loading="lazy"
+            decoding="async"
             src={image}
-            alt="received"
-            className="w-[180px] max-h-[250px] object-cover rounded-lg"
+            alt="received attachment"
+            onClick={() => onImageClick?.(image)}
+            className="w-52 max-h-64 object-cover rounded-xl cursor-pointer hover:opacity-95 transition"
           />
         )}
 
-        {/* Text Message */}
         {message && (
-          <p className="text-[16px] leading-relaxed">
+          <p className="text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap">
             {message}
           </p>
         )}
 
-        {/* Time */}
         {time && (
-          <span className="text-[11px] text-gray-500 self-end">
+          <span
+            className={`text-[10px] self-end ${
+              isDark ? "text-purple-300/70" : "text-purple-900/55"
+            }`}
+          >
             {time}
           </span>
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ReceiverMessage;
+export default ReceiverMessage

@@ -1,5 +1,5 @@
 
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import SignUp from "./pages/SignUp";
@@ -11,8 +11,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./components/NotFound";
 import Footer from "./components/Footer";
 import LostAndFound from "./pages/LostAndFound";
-import { useEffect } from "react";
-import {  getCurrentuser } from "./servers/api";
+import { getCurrentuser } from "./servers/api";
 import { useDispatch, useSelector } from "react-redux";
 import StudyHome from "./pages/StudyHome";
 import Contact from "./pages/Contact";
@@ -27,23 +26,19 @@ const InterviewHistory = lazy(() => import("./pages/AiInterviewPages/InterviewHi
 const InterviewReport = lazy(() => import("./pages/AiInterviewPages/InterviewReport"));
 import AddItemForm from "./pages/AddItemForm";
 import History from "./pages/History";
-import Pricing from "./pages/Priceing";
-import PaymentSuccess from "./pages/PaymentSuccess";
-import PaymentFailed from "./pages/PaymentFailed";
 import FloatingActions from "./components/FloatingActions";
 import ItemDetailPage from "./pages/itemDetailPage";
 import ClaimItemForm from "./pages/ClaimItemForm";
 import ClaimRequestPages from "./pages/ClaimRequestPages";
 import MyClaim from "./pages/MyClaim";
-import MarketPlace from "./pages/MarketPlace";
-import AddSellItem from "./pages/AddSellItem";
-import MarketItemDetailPage from "./pages/MarketItemDetailPage";
+import Jobs from "./pages/Jobs";
+import AddJob from "./pages/AddJob";
 import Profile from "./pages/Profile";
-import UserSellPost from "./pages/UserSellPost";
 import { useTheme } from "./context/ThemeContext";
 import { io } from "socket.io-client";
 import { serverUrl } from "./main";
-import { setOnlineUsers, setSocket } from "./redux/messageSlice";
+import { setOnlineUsers } from "./redux/messageSlice";
+import { SocketContext } from "./context/SocketContext";
 import SellLostAndFoundPostedItem from "./pages/SellLostAndFoundPostedItem";
 
 
@@ -51,6 +46,7 @@ const App = () => {
   const dispatch = useDispatch();
   const {userData, authChecked} = useSelector((state)=>state.user)
   const { isDark } = useTheme()
+  const [socket, setSocket] = useState(null);
   
   useEffect(() => {
     getCurrentuser(dispatch);
@@ -68,7 +64,9 @@ const App = () => {
       withCredentials: true,
     });
 
-    dispatch(setSocket(socketio));
+    socketio.on("connect", () => {
+      setSocket(socketio);
+    });
 
     socketio.on("getOnlineUsers", (users) => {
       dispatch(setOnlineUsers(users));
@@ -76,13 +74,14 @@ const App = () => {
 
     return () => {
       socketio.disconnect(); // cleanup
-      dispatch(setSocket(null));
+      setSocket(null);
     };
   }, [userData?._id, dispatch]);
 
   return (
    
-      <div className={`min-h-screen ${isDark ? "bg-linear-to-b from-slate-950 via-blue-950 to-slate-950" : "bg-linear-to-b from-white via-blue-50 to-white"} transition-colors duration-300`}>
+      <SocketContext.Provider value={userData?._id ? socket : null}>
+      <div className={`min-h-screen ${isDark ? "bg-[radial-gradient(ellipse_at_top_left,_rgba(168,85,247,0.22),_transparent_45%),radial-gradient(ellipse_at_bottom_right,_rgba(236,72,153,0.16),_transparent_45%),linear-gradient(180deg,#0E021D_0%,#16062E_55%,#0E021D_100%)] text-white" : "bg-[radial-gradient(ellipse_at_top_left,_rgba(236,72,153,0.08),_transparent_45%),linear-gradient(180deg,#FDF7FF_0%,#FAF5FF_100%)] text-[#1E0B36]"} transition-colors duration-300`}>
         <Toaster position="top-center" reverseOrder={false} />
 
         <Navbar />
@@ -129,22 +128,17 @@ const App = () => {
         <Route path="/about" element={<About />} />
         <Route path="/note" element={<ProtectedRoute><Notes /></ProtectedRoute>} />
         <Route path="/notes/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
-        <Route path="/pricing" element={<Pricing />} />
-        <Route path="/payment-success" element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>} />
-        <Route path="/payment-failed" element={<ProtectedRoute><PaymentFailed /></ProtectedRoute>} />
         <Route path="/lost-found/add" element={<ProtectedRoute><AddItemForm /></ProtectedRoute>} />
         <Route path="/item/:id" element={<ItemDetailPage />} />
         <Route path="/claim-item/:id" element={<ProtectedRoute><ClaimItemForm /></ProtectedRoute>} />
         <Route path="/item/claim-request" element={<ProtectedRoute><ClaimRequestPages/></ProtectedRoute>} />
         <Route path="/item/myclaim" element={<ProtectedRoute><MyClaim/></ProtectedRoute>} />
-        <Route path="/market" element={<MarketPlace/>} />
-        <Route path="/sell" element={<MarketPlace/>} />
-        <Route path="/sell/:id" element={<MarketItemDetailPage/>} />
-        <Route path="/sell/add" element={<ProtectedRoute><AddSellItem/></ProtectedRoute>} />
+        <Route path="/jobs" element={<Jobs/>} />
+        <Route path="/jobs/add" element={<ProtectedRoute><AddJob/></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile/></ProtectedRoute>} />
-        <Route path="/all-sell-items" element={<ProtectedRoute><UserSellPost/></ProtectedRoute>} />
         <Route path="/all-lost-found-items" element={<ProtectedRoute><SellLostAndFoundPostedItem/></ProtectedRoute>} />
         <Route path="/chat" element={<ProtectedRoute><Chat/></ProtectedRoute>} />
+        <Route path="/chat/:userId" element={<ProtectedRoute><Chat/></ProtectedRoute>} />
         <Route path="/ai-interview" element={<AiInterviewHome/>} />
         <Route path="/ai-interview/start" element={<ProtectedRoute><InterviewPage/></ProtectedRoute>} />
         <Route path="/ai-interview/history" element={<ProtectedRoute><InterviewHistory/></ProtectedRoute>} />
@@ -157,6 +151,7 @@ const App = () => {
  <FloatingActions />
         <Footer />
       </div>
+      </SocketContext.Provider>
    
   )
 };

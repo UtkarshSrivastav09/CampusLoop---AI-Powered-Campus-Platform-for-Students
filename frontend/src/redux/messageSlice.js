@@ -8,11 +8,24 @@ const messageSlice = createSlice({
     conversationUsers: [],
     allUsers: [],
     onlineUsers: [],
-    socket:null,
   },
   reducers: {
     setMessages: (state, action) => {
       state.messages = action.payload;
+    },
+    appendMessage: (state, action) => {
+      const msg = action.payload;
+      if (!msg?._id) return;
+      const exists = state.messages.some(
+        (m) => String(m?._id) === String(msg._id)
+      );
+      if (!exists) {
+        state.messages.push(msg);
+      }
+    },
+    removeMessage: (state, action) => {
+      const id = String(action.payload);
+      state.messages = state.messages.filter((m) => String(m?._id) !== id);
     },
     setSelectedUser: (state, action) => {
       state.selectedUser = action.payload;
@@ -26,21 +39,17 @@ const messageSlice = createSlice({
     setOnlineUsers: (state, action) => {
       state.onlineUsers = action.payload;
     },
-    setSocket:(state,action)=>{
-      state.socket = action.payload
-    }
-    
-
   },
 });
 
 export const {
   setMessages,
+  appendMessage,
+  removeMessage,
   setSelectedUser,
   setConversationUsers,
   setAllUsers,
   setOnlineUsers,
-  setSocket
 } = messageSlice.actions;
 
 export default messageSlice.reducer;

@@ -32,7 +32,7 @@ const Timer = ({ timeLeft = 0, totalTime = 60 }) => {
         />
       </div>
 
-      <p className={`text-xs font-medium transition-all duration-300 ${isDark ? "text-slate-300" : "text-slate-600"}`}>
+      <p className={`text-xs font-medium transition-all duration-300 ${isDark ? "text-fuchsia-200" : "text-[#4C1D95]"}`}>
         Time Left
       </p>
     </div>

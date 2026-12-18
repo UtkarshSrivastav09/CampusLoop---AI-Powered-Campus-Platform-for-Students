@@ -1,6 +1,6 @@
 import fs from "fs";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
-import { askAi } from "../services/openRouter.services.js";
+import { askGroq } from "../services/groq.services.js";
 import UserModel from "../models/User.Models.js";
 import Interview from "../models/interview.models.js";
 
@@ -88,7 +88,10 @@ Return strictly JSON:
       },
     ];
 
-    const aiResponse = await askAi(messages);
+    const aiResponse = await askGroq(messages, {
+      jsonMode: true,
+      temperature: 0.2,
+    });
 
     const parsed = parseAiJson(aiResponse);
 
@@ -116,15 +119,6 @@ Return strictly JSON:
 };
 
 export const generateQuestion = async (req, res) => {
-  let creditsDeducted = false;
-  const refundCredits = async () => {
-    if (!creditsDeducted) return;
-    creditsDeducted = false;
-    await UserModel.findByIdAndUpdate(req.userId, {
-      $inc: { credits: 50 },
-      $set: { isCreditAvailable: true },
-    }).catch((e) => console.error("Interview credit refund failed:", e.message));
-  };
   try {
     const { role, experience, mode, resumeText, projects, skills } = req.body;
     const normalizedRole = role?.trim();
@@ -145,26 +139,13 @@ export const generateQuestion = async (req, res) => {
       });
     }
 
-    // Atomically deduct 50 credits before the AI call so parallel
-    // requests cannot spend the same credits twice.
-    const user = await UserModel.findOneAndUpdate(
-      { _id: userId, credits: { $gte: 50 } },
-      { $inc: { credits: -50 } },
-      { new: true }
-    );
-
+    // Free for all signed-in users — no cost, no limits (beyond API rate limiting).
+    const user = await UserModel.findById(userId);
     if (!user) {
-      const existing = await UserModel.findById(userId).select("credits");
-      if (!existing) {
-        return res.status(404).json({
-          message: "User not found.",
-        });
-      }
-      return res.status(400).json({
-        message: "Not enough credits. Minimum 50 required.",
+      return res.status(404).json({
+        message: "User not found.",
       });
     }
-    creditsDeducted = true;
 
     const projectText = Array.isArray(projects) && projects.length ? projects.join(", ") : "None";
     const skillsText = Array.isArray(skills) && skills.length ? skills.join(", ") : "None";
@@ -224,9 +205,8 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
       }
     ];
 
-    const aiResponse = await askAi(messages);
+    const aiResponse = await askGroq(messages, { temperature: 0.7 });
     if(!aiResponse || !aiResponse.trim()){
-      await refundCredits();
       return res.status(500).json({message :"AI returned empty response"});
     }
 
@@ -237,7 +217,6 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
       .slice(0,5);
 
     if (questionArray.length === 0) {
-      await refundCredits();
       return res.status(500).json({
         message:"AI failed to generate questions."
       });
@@ -256,20 +235,12 @@ Make questions based on the candidate’s role, experience,interviewMode, projec
       })),
     });
 
-    // Credits were already deducted atomically before the AI call.
-    creditsDeducted = false;
-    if (user.credits <= 0) {
-      await UserModel.findByIdAndUpdate(userId, { $set: { isCreditAvailable: false } });
-    }
-
     return res.status(201).json({
       message: "Questions generated successfully.",
       interview,
-      remainingCredits: user.credits,
     });
 
   } catch (error) {
-    await refundCredits();
     console.error("Generate Question Error:", error);
     return res.status(500).json({
       message: "Failed to generate interview questions",
@@ -360,7 +331,10 @@ Answer: ${answer.trim()}
       },
     ];
 
-    const aiResponse = await askAi(messages);
+    const aiResponse = await askGroq(messages, {
+      jsonMode: true,
+      temperature: 0.3,
+    });
     const parsed = parseAiJson(aiResponse);
 
     const clampScore = (value) => {

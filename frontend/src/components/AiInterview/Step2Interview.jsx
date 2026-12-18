@@ -329,21 +329,21 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
     <div className={`min-h-screen px-4 py-8 transition-all duration-300 ${
       isDark
-        ? "bg-linear-to-b from-slate-950 via-blue-950 to-slate-950 text-white"
-        : "bg-linear-to-b from-slate-50 to-blue-50 text-black"
+        ? "bg-linear-to-b from-[#0E021D] via-[#190730] to-[#0E021D] text-white"
+        : "bg-linear-to-b from-[#FAF5FF] to-[#FAF5FF] text-black"
     }`}>
 
       <div className={`mx-auto max-w-6xl rounded-3xl border shadow-xl transition-all duration-300 ${
-        isDark ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"
+        isDark ? "border-fuchsia-800 bg-[#190730]" : "border-fuchsia-200 bg-white"
       }`}>
 
         <div className="grid lg:grid-cols-[360px_1fr]">
 
           {/* LEFT PANEL */}
 
-          <div className={`p-5 ${isDark ? "border-r border-slate-700" : "border-r"}`}>
+          <div className={`p-5 ${isDark ? "border-r border-fuchsia-800" : "border-r"}`}>
 
-            <div className={`overflow-hidden rounded-2xl border ${isDark ? "border-slate-700" : ""}`}>
+            <div className={`overflow-hidden rounded-2xl border ${isDark ? "border-fuchsia-800" : ""}`}>
 
               <video
                 ref={videoRef}
@@ -356,11 +356,11 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
             </div>
 
-            <div className={`mt-4 rounded-xl border p-4 transition-all duration-300 ${isDark ? "border-slate-700" : ""}`}>
+            <div className={`mt-4 rounded-xl border p-4 transition-all duration-300 ${isDark ? "border-fuchsia-800" : ""}`}>
 
               <div className="flex justify-between text-sm">
 
-                <span className={`${isDark ? "text-slate-400" : "text-gray-500"}`}>Interview Status</span>
+                <span className={`${isDark ? "text-purple-300" : "text-gray-500"}`}>Interview Status</span>
 
                 <span className="font-semibold text-emerald-600">
                   {isAIPlaying ? "AI Speaking" : "Waiting"}
@@ -368,30 +368,30 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
               </div>
 
-              <div className={`my-4 border-t ${isDark ? "border-slate-700" : ""}`} />
+              <div className={`my-4 border-t ${isDark ? "border-fuchsia-800" : ""}`} />
 
               <div className="flex justify-center">
                 <Timer timeLeft={timeLeft} totalTime={currentTimeLimit}/>
               </div>
 
-              <div className={`my-4 border-t ${isDark ? "border-slate-700" : ""}`} />
+              <div className={`my-4 border-t ${isDark ? "border-fuchsia-800" : ""}`} />
 
               <div className="grid grid-cols-2 text-center">
 
                 <div>
-                  <p className="text-xl font-bold text-blue-600">
+                  <p className="text-xl font-bold text-[#9333EA]">
                     {currentIndex+1}
                   </p>
-                  <p className={`text-xs ${isDark ? "text-slate-400" : "text-gray-500"}`}>
+                  <p className={`text-xs ${isDark ? "text-purple-300" : "text-gray-500"}`}>
                     Current Question
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xl font-bold text-blue-600">
+                  <p className="text-xl font-bold text-[#9333EA]">
                     {totalQuestions}
                   </p>
-                  <p className={`text-xs ${isDark ? "text-slate-400" : "text-gray-500"}`}>
+                  <p className={`text-xs ${isDark ? "text-purple-300" : "text-gray-500"}`}>
                     Total Questions
                   </p>
                 </div>
@@ -406,26 +406,26 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
           <div className="flex flex-col p-6">
 
-            <h2 className={`text-2xl font-bold ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+            <h2 className={`text-2xl font-bold ${isDark ? "text-fuchsia-50" : "text-[#190730]"}`}>
               AI Smart Interview
             </h2>
 
             <div className={`mt-4 rounded-xl border p-4 transition-all duration-300 ${
-              isDark ? "border-slate-700 bg-slate-800" : "bg-slate-50"
+              isDark ? "border-fuchsia-800 bg-[#240B47]" : "bg-[#FAF5FF]"
             }`}>
 
-              <p className={`text-xs ${isDark ? "text-slate-400" : "text-gray-500"}`}>
+              <p className={`text-xs ${isDark ? "text-purple-300" : "text-gray-500"}`}>
                 Question {currentIndex+1} of {totalQuestions}
               </p>
 
-              <div className={`mt-2 text-lg font-semibold ${isDark ? "text-slate-100" : "text-slate-900"}`}>
+              <div className={`mt-2 text-lg font-semibold ${isDark ? "text-fuchsia-50" : "text-[#190730]"}`}>
                 {currentQuestion}
               </div>
 
             </div>
 
             {subtitle && (
-              <div className={`mt-3 text-sm italic ${isDark ? "text-slate-400" : "text-gray-500"}`}>
+              <div className={`mt-3 text-sm italic ${isDark ? "text-purple-300" : "text-gray-500"}`}>
                 {subtitle}
               </div>
             )}
@@ -434,8 +434,8 @@ const Step2Interview = ({ interviewData, onFinish }) => {
               value={answer}
               onChange={(e)=>setAnswer(e.target.value)}
               placeholder="Type your answer here..."
-              className={`mt-4 flex-1 rounded-xl border p-4 focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all duration-300 ${
-                isDark ? "border-slate-700 bg-slate-800 text-slate-100 placeholder:text-slate-500" : "bg-white text-slate-900"
+              className={`mt-4 flex-1 rounded-xl border p-4 focus:outline-none focus:ring-2 focus:ring-purple-200 transition-all duration-300 ${
+                isDark ? "border-fuchsia-800 bg-[#240B47] text-fuchsia-50 placeholder:text-slate-500" : "bg-white text-[#190730]"
               }`}
             />
 
@@ -453,7 +453,7 @@ const Step2Interview = ({ interviewData, onFinish }) => {
               <button
                 onClick={()=>handleSubmitAnswer(false)}
                 disabled={isSubmitting || isAIPlaying}
-                className="flex-1 rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 text-white font-semibold disabled:opacity-60"
+                className="flex-1 rounded-xl bg-linear-to-r from-[#9333EA] to-[#EC4899] text-white font-semibold disabled:opacity-60"
               >
                 {isSubmitting ? "Submitting..." : "Submit Answer"}
               </button>
