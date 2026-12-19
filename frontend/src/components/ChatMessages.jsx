@@ -9,6 +9,7 @@ import {
   Search,
   X,
   Info,
+  HelpCircle,
   Mail,
   Phone,
   Loader2,
@@ -51,7 +52,7 @@ const formatDateLabel = (dateValue) => {
   })
 }
 
-const ChatMessages = () => {
+const ChatMessages = ({ onOpenHelp }) => {
   const dispatch = useDispatch()
   const { isDark } = useTheme()
 
@@ -335,6 +336,17 @@ const ChatMessages = () => {
                 >
                   <Search className="w-4 h-4" />
                 </button>
+
+                {onOpenHelp && (
+                  <button
+                    type="button"
+                    onClick={onOpenHelp}
+                    title="Help & My Designable Profile"
+                    className="p-2 rounded-xl text-white/90 hover:bg-white/15 transition cursor-pointer"
+                  >
+                    <HelpCircle className="w-4 h-4" />
+                  </button>
+                )}
 
                 <button
                   type="button"

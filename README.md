@@ -25,10 +25,28 @@
 * One-tap **Apply** (official link) + free **AI Interview practice** from every job card
 * Signed-in users can post verified campus drives (`/jobs/add`); page auto-refreshes every minute
 
-### 🔍 Lost & Found System
-* Post lost or found campus items with image uploads (**Cloudinary**)
+### 🔍 Lost & Found & Designable Chat Profile
+* Post lost or found campus items with image uploads (**Cloudinary** + local `/uploads` fallback)
 * Submit and manage item claim requests
-* Real-time **1-on-1 chat** between students powered by **Socket.IO**
+* Real-time **1-on-1 chat** between students powered by **Socket.IO** + **Redis Pub/Sub adapter**
+* Built-in **Help Hub & Designable Profile Showcase** inside Chat (switchable card themes, skills matrix, experience timeline, certifications vault, and interactive help FAQ)
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart LR
+  Client["React 19 + Vite SPA\n(Redux Toolkit + Tailwind v4)"] -->|HTTPS REST| Express["Express 5 API\n(Helmet + RateLimit + Pino)"]
+  Client -->|WebSocket| SocketIO["Socket.IO Server\n(JWT Cookie Auth)"]
+  Express --> Cache["Redis Cache Layer\n(ioredis + In-Memory TTL Fallback)"]
+  Express --> DB[("MongoDB\nMongoose Models")]
+  SocketIO --> Adapter["@socket.io/redis-adapter"]
+  Adapter --> Cache
+  Queue["Job Sync Queue\n(Exponential Backoff Retries)"] --> JobsAPI["Adzuna & RemoteOK APIs"]
+  Queue --> DB
+  Express --> Groq["Groq LLM API\n(Notes & AI Interview)"]
+```
 
 ---
 
@@ -37,10 +55,10 @@
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 19, Vite, Tailwind CSS v4, Redux Toolkit, React Router, Framer Motion, Axios, Recharts, Mermaid, Firebase Auth |
-| **Backend** | Node.js, Express 5, Socket.IO, Mongoose, JWT, Multer, Cloudinary, PDF.js |
-| **Database** | MongoDB |
+| **Backend** | Node.js, Express 5, Socket.IO (`@socket.io/redis-adapter`), Mongoose, Pino Logger, Zod, JWT, Multer, Cloudinary, PDF.js |
+| **Database & Cache** | MongoDB, Redis (`ioredis` with graceful in-memory TTL fallback) |
 | **AI Integrations** | Groq API (`qwen/qwen3.8-27b` / `openai/gpt-oss-120b`), Web Speech API |
-| **Deployment** | Vercel (Frontend), Node/Render (Backend) |
+| **Infra & CI/CD** | Docker, Docker Compose, Nginx, GitHub Actions, Node Test Runner + Supertest |
 
 ---
 
@@ -113,6 +131,23 @@ npm run dev
 cd frontend
 npm install
 npm run dev
+```
+
+### 5. Run with Docker Compose (Full Stack + Redis)
+```bash
+docker compose up --build
+```
+- **Frontend (Nginx):** http://localhost:8080
+- **Backend API:** http://localhost:4000 (`GET /health` reports DB, cache backend, and queue status)
+- **Redis:** `localhost:6379` (optional locally — backend gracefully falls back to in-memory TTL caching when `REDIS_URL` is unset)
+
+### 6. Run Tests & Lint
+```bash
+# Backend unit smoke tests + Supertest API integration tests
+cd backend && npm test
+
+# Frontend ESLint + production build
+cd frontend && npm run lint && npm run build
 ```
 
 ---

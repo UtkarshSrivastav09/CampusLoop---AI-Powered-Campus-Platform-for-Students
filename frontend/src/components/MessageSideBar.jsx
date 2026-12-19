@@ -1,19 +1,32 @@
 import React, { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
-import { Users, Search, MessageCircle, X, RefreshCw, UserPlus } from "lucide-react"
+import { Users, Search, MessageCircle, X, RefreshCw, UserPlus, HelpCircle, Sparkles } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
 import { useSocket } from "../context/SocketContext"
 import { useDispatch, useSelector } from "react-redux"
 import { fetchConversationUsers, fetchAllUsers } from "../servers/api"
 import { setSelectedUser } from "../redux/messageSlice"
 
-const MessageSideBar = () => {
+const MessageSideBar = ({
+  onOpenHelp,
+  onSelectConversation,
+  showHelp = false,
+  browseUsersTick = 0,
+}) => {
   const { isDark } = useTheme()
   const dispatch = useDispatch()
   const [search, setSearch] = useState("")
   const [viewMode, setViewMode] = useState("conversations") // 'conversations' | 'allUsers' | 'online'
   const [refreshing, setRefreshing] = useState(false)
+  const [prevTick, setPrevTick] = useState(browseUsersTick)
   const searchInputRef = useRef(null)
+
+  if (browseUsersTick !== prevTick) {
+    setPrevTick(browseUsersTick)
+    if (viewMode !== "allUsers") {
+      setViewMode("allUsers")
+    }
+  }
 
   const {
     conversationUsers = [],
@@ -123,9 +136,28 @@ const MessageSideBar = () => {
         </div>
 
         <div className="flex items-center gap-1.5">
+          {onOpenHelp && (
+            <button
+              type="button"
+              onClick={onOpenHelp}
+              title="Help Hub & My Designable Profile"
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border ${
+                showHelp
+                  ? "bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white border-transparent shadow-sm"
+                  : isDark
+                  ? "bg-[#190730] border-fuchsia-500/30 text-pink-200 hover:bg-[#240B47]"
+                  : "bg-[#FAF5FF] border-fuchsia-200 text-[#7E22CE] hover:bg-fuchsia-100"
+              }`}
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Help</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {
+              onSelectConversation?.()
               handleViewToggle("allUsers")
               setTimeout(() => searchInputRef.current?.focus(), 50)
             }}
@@ -150,6 +182,33 @@ const MessageSideBar = () => {
           </button>
         </div>
       </div>
+
+      {/* HELP & PROFILE QUICK CARD */}
+      {onOpenHelp && (
+        <div
+          className={`px-3 py-2 border-b ${
+            isDark ? "border-fuchsia-500/20" : "border-fuchsia-200"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={onOpenHelp}
+            className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition cursor-pointer border ${
+              showHelp
+                ? "bg-gradient-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white border-transparent shadow-sm"
+                : isDark
+                ? "bg-[#190730] border-fuchsia-500/25 text-purple-100 hover:border-pink-400/50"
+                : "bg-[#FAF5FF] border-fuchsia-200 text-[#4C1D95] hover:bg-fuchsia-50"
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              Help &amp; My Profile Cards
+            </span>
+            <span className="text-[10px] opacity-80">Skills · Exp</span>
+          </button>
+        </div>
+      )}
 
       {/* TOGGLE BUTTONS */}
       <div
@@ -232,7 +291,10 @@ const MessageSideBar = () => {
               <button
                 type="button"
                 key={user._id}
-                onClick={() => dispatch(setSelectedUser(user))}
+                onClick={() => {
+                  onSelectConversation?.()
+                  dispatch(setSelectedUser(user))
+                }}
                 className="flex-shrink-0 cursor-pointer text-center group"
               >
                 <div className="relative mx-auto w-11 h-11">
@@ -286,7 +348,10 @@ const MessageSideBar = () => {
                 type="button"
                 key={user._id}
                 whileHover={{ scale: 1.01 }}
-                onClick={() => dispatch(setSelectedUser(user))}
+                onClick={() => {
+                  onSelectConversation?.()
+                  dispatch(setSelectedUser(user))
+                }}
                 className={`w-full text-left flex items-center gap-3 p-3 rounded-xl border transition cursor-pointer ${
                   active
                     ? isDark

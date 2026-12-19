@@ -1,5 +1,5 @@
 // components/FloatingActions.jsx
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Plus, Package, Briefcase } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
@@ -9,13 +9,15 @@ const FloatingActions = () => {
   const { isDark } = useTheme()
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const [prevPath, setPrevPath] = useState(location.pathname)
 
-  useEffect(() => {
-    setOpen(false)
-  }, [location.pathname])
+  if (location.pathname !== prevPath) {
+    setPrevPath(location.pathname)
+    if (open) setOpen(false)
+  }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-2.5 sm:gap-3">
       
       {/* ACTION BUTTONS */}
       <AnimatePresence>
@@ -24,14 +26,14 @@ const FloatingActions = () => {
             <ActionBtn
               to="/jobs/add"
               label="Post a Job"
-              icon={Briefcase}
+              iconEl={<Briefcase size={20} />}
               delay={0.05}
               isDark={isDark}
             />
             <ActionBtn
               to="/lost-found/add"
               label="Post Lost Item"
-              icon={Package}
+              iconEl={<Package size={20} />}
               delay={0.1}
               isDark={isDark}
             />
@@ -58,7 +60,7 @@ export default FloatingActions
 
 
 // ✅ Fully Clickable Action Button
-const ActionBtn = ({ to, label, icon: Icon, delay, isDark }) => {
+const ActionBtn = ({ to, label, iconEl, delay, isDark }) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20, scale: 0.8 }}
@@ -94,7 +96,7 @@ const ActionBtn = ({ to, label, icon: Icon, delay, isDark }) => {
               : "bg-white border-fuchsia-200 text-[#9333EA] group-hover:bg-fuchsia-50"}
           `}
         >
-          <Icon size={20} />
+          {iconEl}
         </div>
       </Link>
     </motion.div>

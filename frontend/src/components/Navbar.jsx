@@ -10,9 +10,19 @@ import {
   GraduationCap,
   MessageCircle,
   Sun,
-  Moon, Package, ShoppingBag, Briefcase,
-  ChevronDown, ChevronRight, User, LogOut, ClipboardList, FileText,
-  History, BadgeCheck, Sparkles
+  Moon,
+  Package,
+  Briefcase,
+  ChevronDown,
+  ChevronRight,
+  User,
+  LogOut,
+  ClipboardList,
+  FileText,
+  History,
+  BadgeCheck,
+  Sparkles,
+  Mic,
 } from "lucide-react";
 import Logo, { LogoMark } from "./Logo";
 
@@ -28,16 +38,16 @@ const notifications = [
   {
     id: 1,
     text: "new Lost item",
-    icon: ShoppingBag,
-    color: "text-green-500",
-    bg: "bg-green-50 dark:bg-green-900/20",
+    icon: MapPin,
+    color: "text-rose-400",
+    bg: "bg-rose-500/15",
   },
   {
     id: 2,
     text: "New found items",
     icon: Package,
-    color: "text-blue-500",
-    bg: "bg-blue-50 dark:bg-blue-900/20",
+    color: "text-emerald-400",
+    bg: "bg-emerald-500/15",
   },
 ];
 
@@ -52,8 +62,8 @@ const Navbar = () => {
   const profileRef = useRef(null);
   const notiRef = useRef(null);
   const [noti, setNoti] = useState(false);
-  const [currentNot, setCurrentNoti] = useState("new Lost item");
-  const { itemData } = useSelector((state) => state.item)
+  const [currentNot, setCurrentNot] = useState("new Lost item");
+  const { itemData } = useSelector((state) => state.item);
   const { userData } = useSelector((state) => state.user);
 
   /* ---------- LOGOUT ---------- */
@@ -62,7 +72,7 @@ const Navbar = () => {
       await axios.post(
         `${serverUrl}/api/user/logout`,
         {},
-        { withCredentials: true },
+        { withCredentials: true }
       );
       dispatch(setUserData(null));
       navigate("/login");
@@ -72,9 +82,9 @@ const Navbar = () => {
     }
   };
 
- useEffect(() => {
-    fetchItems(dispatch)
-  }, [dispatch])
+  useEffect(() => {
+    fetchItems(dispatch);
+  }, [dispatch]);
 
   /* ---------- CLOSE DROPDOWN ---------- */
   useEffect(() => {
@@ -87,7 +97,10 @@ const Navbar = () => {
       }
     };
     const onKey = (e) => {
-      if (e.key === "Escape") { setShowProfile(false); setNoti(false); }
+      if (e.key === "Escape") {
+        setShowProfile(false);
+        setNoti(false);
+      }
     };
     document.addEventListener("mousedown", handler);
     document.addEventListener("keydown", onKey);
@@ -97,9 +110,6 @@ const Navbar = () => {
     };
   }, []);
 
-  /* Close menus whenever the route changes. Adjusting state during
-     render (React's recommended pattern for derived state) avoids the
-     cascading-render warning from setState inside an effect. */
   const [prevPathname, setPrevPathname] = useState(location.pathname);
   if (prevPathname !== location.pathname) {
     setPrevPathname(location.pathname);
@@ -111,34 +121,76 @@ const Navbar = () => {
   const navItems = [
     { name: "Home", path: "/", icon: Home },
     { name: "Lost & Found", path: "/lost-found", icon: MapPin },
-    { name: "Jobs & Internships", path: "/jobs", icon: Briefcase },
-    { name: "AI Notes", path: "/study-material", icon: GraduationCap },
-    { name: "AI Interview", path: "/ai-interview", icon: Briefcase },
+    { name: "Jobs", path: "/jobs", icon: Briefcase },
+    { name: "Notes", path: "/study-material", icon: GraduationCap },
+    { name: "Interview", path: "/ai-interview", icon: Mic },
     { name: "Chat", path: "/chat", icon: MessageCircle },
   ];
 
   const firstLetter = userData?.name?.charAt(0)?.toUpperCase() || "U";
+  const firstName = (userData?.name || "Student").split(" ")[0];
 
-  /* profile dropdown data */
-  const myPostCount = itemData?.filter((i) => i.postedBy?._id === userData?._id).length || 0;
-  const completeness = [userData?.name, userData?.email, userData?.phone, userData?.ProfileImage, userData?.CoverImage]
-    .filter(Boolean).length * 20;
+  const myPostCount =
+    itemData?.filter((i) => i.postedBy?._id === userData?._id).length || 0;
+  const completeness =
+    [
+      userData?.name,
+      userData?.email,
+      userData?.phone,
+      userData?.ProfileImage,
+      userData?.CoverImage,
+    ].filter(Boolean).length * 20;
 
   const profileLinks = [
-    { to: "/profile", icon: User, tint: "bg-pink-500/15 text-[#EC4899]", label: "My Profile", desc: "Photo, phone & details" },
-    { to: "/item/myclaim", icon: ClipboardList, tint: "bg-emerald-500/15 text-emerald-500", label: "My Claims", desc: "Items you claimed back" },
-    { to: "/item/claim-request", icon: Bell, tint: "bg-amber-500/15 text-amber-500", label: "Claim Requests", desc: "Requests on your posts" },
-    { to: "/jobs", icon: Briefcase, tint: "bg-purple-500/15 text-purple-400", label: "Jobs & Internships", desc: "Live openings · 20+ LPA" },
-    { to: "/notes/history", icon: FileText, tint: "bg-rose-500/15 text-rose-400", label: "Notes History", desc: "AI notes you generated" },
-    { to: "/ai-interview/history", icon: History, tint: "bg-fuchsia-500/15 text-fuchsia-400", label: "Interview History", desc: "Past mock interviews" },
+    {
+      to: "/profile",
+      icon: User,
+      tint: "bg-pink-500/15 text-[#EC4899]",
+      label: "My Profile",
+      desc: "Photo, phone & details",
+    },
+    {
+      to: "/item/myclaim",
+      icon: ClipboardList,
+      tint: "bg-emerald-500/15 text-emerald-500",
+      label: "My Claims",
+      desc: "Items you claimed back",
+    },
+    {
+      to: "/item/claim-request",
+      icon: Bell,
+      tint: "bg-amber-500/15 text-amber-500",
+      label: "Claim Requests",
+      desc: "Requests on your posts",
+    },
+    {
+      to: "/jobs",
+      icon: Briefcase,
+      tint: "bg-purple-500/15 text-purple-400",
+      label: "Jobs & Internships",
+      desc: "Live openings · 20+ LPA",
+    },
+    {
+      to: "/notes/history",
+      icon: FileText,
+      tint: "bg-rose-500/15 text-rose-400",
+      label: "Notes History",
+      desc: "AI notes you generated",
+    },
+    {
+      to: "/ai-interview/history",
+      icon: History,
+      tint: "bg-fuchsia-500/15 text-fuchsia-400",
+      label: "Interview History",
+      desc: "Past mock interviews",
+    },
   ];
 
-  /* ---------- THEME COLORS ---------- */
-  const iconColor = isDark
-    ? "text-purple-200 hover:text-pink-300"
-    : "text-[#4C1D95]/80 hover:text-[#EC4899]";
-
-  const hoverBg = isDark ? "hover:bg-white/5" : "hover:bg-fuchsia-50";
+  const iconBtnCls = `w-9 h-9 rounded-xl border flex items-center justify-center transition cursor-pointer ${
+    isDark
+      ? "bg-[#190730]/80 border-fuchsia-500/25 text-purple-200 hover:border-pink-400/50 hover:text-white"
+      : "bg-[#FAF5FF] border-fuchsia-200 text-[#4C1D95] hover:bg-fuchsia-100/70"
+  }`;
 
   const dropdownBg = isDark
     ? "bg-[#190730]/95 border-fuchsia-500/25 text-purple-100"
@@ -146,232 +198,250 @@ const Navbar = () => {
 
   const dropdownHover = isDark ? "hover:bg-[#240B47]" : "hover:bg-fuchsia-50";
 
+  const isNavItemActive = (path) => {
+    if (path === "/") return location.pathname === "/";
+    if (path === "/study-material") {
+      return (
+        location.pathname === "/study-material" ||
+        location.pathname === "/note" ||
+        location.pathname.startsWith("/notes")
+      );
+    }
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+  };
+
   return (
     <motion.nav
       initial={{ y: -80 }}
       animate={{ y: 0 }}
       className={`sticky top-0 z-50 backdrop-blur-xl transition-colors ${
         isDark
-          ? "bg-linear-to-r from-[#0E021D]/95 via-[#190730]/95 to-[#0E021D]/95 border-b border-fuchsia-500/25"
-          : "bg-linear-to-r from-white/95 via-[#FAF5FF]/95 to-white/95 border-b border-fuchsia-200/70"
+          ? "bg-[#0E021D]/85 border-b border-fuchsia-500/20"
+          : "bg-white/90 border-b border-fuchsia-200/70"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
-          {/* LOGO */}
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 400, damping: 20 }}>
-            <Link to="/" aria-label="CampusLoop home" className="flex items-center">
-              <Logo markSize={40} showTagline={false} />
-            </Link>
-          </motion.div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between gap-4 h-16">
+          {/* LEFT: LOGO */}
+          <Link to="/" aria-label="CampusLoop home" className="flex items-center shrink-0">
+            <Logo markSize={36} textClassName="text-lg" showTagline={false} />
+          </Link>
 
-          {/* DESKTOP NAV */}
-          <div className="hidden lg:flex items-center gap-8">
+          {/* CENTER: CLEAN FLOATING PILL NAV */}
+          <div
+            className={`hidden lg:flex items-center gap-1 p-1 rounded-full border ${
+              isDark
+                ? "bg-[#190730]/80 border-fuchsia-500/20"
+                : "bg-[#FAF5FF] border-fuchsia-200/80"
+            }`}
+          >
             {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-
+              const active = isNavItemActive(item.path);
               return (
                 <Link
                   key={item.name}
                   to={item.path}
-                  className={`relative group flex items-center gap-2 font-medium transition ${
-                    isActive
-                      ? isDark
-                        ? "text-pink-300"
-                        : "text-[#EC4899]"
+                  className={`px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-medium whitespace-nowrap transition ${
+                    active
+                      ? "bg-gradient-to-r from-[#9333EA] to-[#EC4899] text-white shadow-sm shadow-pink-500/25"
                       : isDark
-                        ? "text-purple-100/85 hover:text-pink-300"
-                        : "text-[#4C1D95]/80 hover:text-[#EC4899]"
+                      ? "text-purple-100/80 hover:text-white hover:bg-white/5"
+                      : "text-[#4C1D95]/80 hover:text-[#1E0B36] hover:bg-white"
                   }`}
                 >
-                  <Icon size={16} />
                   {item.name}
-
-                  <span
-                    className={`absolute left-0 -bottom-1 h-0.5 bg-linear-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] transition-all ${
-                      isActive ? "w-full" : "w-0 group-hover:w-full"
-                    }`}
-                  />
                 </Link>
               );
             })}
           </div>
 
-          {/* RIGHT */}
-          <div className="flex items-center gap-2">
-            {/* THEME */}
-            {userData && (
-              <button
-                onClick={toggleTheme}
-                className={`p-2 rounded-lg ${hoverBg}`}
-              >
-                {isDark ? (
-                  <Sun className={`w-5 h-5 ${iconColor}`} />
-                ) : (
-                  <Moon className={`w-5 h-5 ${iconColor}`} />
-                )}
-              </button>
-            )}
+          {/* RIGHT: COMPACT ACTION CLUSTER */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* THEME TOGGLE */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className={iconBtnCls}
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
 
-            {/* NOTIFICATION */}
+            {/* NOTIFICATIONS */}
             <div className="relative" ref={notiRef}>
-              <button 
+              <button
+                type="button"
                 onClick={() => setNoti(!noti)}
-                className={`relative p-2 rounded-lg ${hoverBg}`}
+                aria-label="Notifications"
+                className={`relative ${iconBtnCls}`}
               >
-                <Bell className={`w-5 h-5 ${iconColor}`} />
+                <Bell className="w-4 h-4" />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#EC4899] rounded-full" />
               </button>
 
-          {noti && (
-  <div
-    className="
-      fixed sm:absolute 
-      left-4 right-4 top-20 sm:left-auto sm:right-0 sm:top-12
-      w-auto sm:w-85 lg:w-95 sm:max-w-md
-      rounded-xl border shadow-xl overflow-hidden
-      bg-white border-gray-200
-      dark:bg-gray-900 dark:border-gray-700
-      z-50 max-h-[80vh] overflow-y-auto
-    "
-  >
-    {/* Header */}
-    <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700 font-semibold text-gray-800 dark:text-gray-200 text-sm">
-      Notifications
-    </div>
+              {noti && (
+                <div
+                  className={`fixed sm:absolute left-4 right-4 top-20 sm:left-auto sm:right-0 sm:top-12 w-auto sm:w-80 rounded-2xl border shadow-2xl overflow-hidden z-50 max-h-[80vh] flex flex-col ${dropdownBg}`}
+                >
+                  <div
+                    className={`px-4 py-3 border-b font-semibold text-sm ${
+                      isDark ? "border-fuchsia-500/20" : "border-fuchsia-200"
+                    }`}
+                  >
+                    Notifications
+                  </div>
 
-    {/* Tabs */}
-    <div className="flex border-b border-gray-200 dark:border-gray-700">
-      {notifications.map((t, index) => {
-        const Icon = t.icon;
-        const isActive = currentNot === t.text;
-        return (
-          <button
-            key={index}
-            onClick={() => setCurrentNoti(t.text)}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 px-2 transition-colors ${
-              isActive
-                ? "border-b-2 border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                : "hover:bg-gray-50 dark:hover:bg-gray-800"
-            }`}
-          >
-            <div className={`p-1 rounded ${isActive ? t.bg : ""}`}>
-              <Icon className={`w-4 h-4 ${isActive ? t.color : "text-gray-500 dark:text-gray-400"}`} />
-            </div>
-            <span className={`text-xs font-medium ${
-              isActive ? "text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400"
-            }`}>
-              {t.text.replace("new ", "").replace("New ", "")}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+                  <div
+                    className={`flex border-b ${
+                      isDark ? "border-fuchsia-500/20" : "border-fuchsia-200"
+                    }`}
+                  >
+                    {notifications.map((t, index) => {
+                      const Icon = t.icon;
+                      const isActive = currentNot === t.text;
+                      return (
+                        <button
+                          key={index}
+                          type="button"
+                          onClick={() => setCurrentNot(t.text)}
+                          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-2 transition-colors cursor-pointer ${
+                            isActive
+                              ? isDark
+                                ? "border-b-2 border-[#EC4899] bg-[#EC4899]/10 text-white"
+                                : "border-b-2 border-[#EC4899] bg-pink-50 text-[#1E0B36]"
+                              : dropdownHover
+                          }`}
+                        >
+                          <div className={`p-1 rounded ${isActive ? t.bg : ""}`}>
+                            <Icon
+                              className={`w-3.5 h-3.5 ${
+                                isActive
+                                  ? t.color
+                                  : isDark
+                                  ? "text-purple-300/70"
+                                  : "text-[#4C1D95]/60"
+                              }`}
+                            />
+                          </div>
+                          <span className="text-xs font-medium">
+                            {t.text.replace("new ", "").replace("New ", "")}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-    {/* Content */}
-    <div className="max-h-80 overflow-y-auto">
-      {currentNot === "new Lost item" && (
-        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-          {itemData && itemData.length > 0 ? (
-            itemData.filter(item => item.type === "lost").map((item) => (
-              <Link
-                key={item._id}
-                to={`/item/${item._id}`}
-                onClick={() => setNoti(false)}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-green-400 to-green-600 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-white" />
+                  <div className="max-h-72 overflow-y-auto divide-y divide-fuchsia-500/10">
+                    {currentNot === "new Lost item" &&
+                      (itemData?.filter((i) => i.type === "lost").length > 0 ? (
+                        itemData
+                          .filter((item) => item.type === "lost")
+                          .slice(0, 6)
+                          .map((item) => (
+                            <Link
+                              key={item._id}
+                              to={`/item/${item._id}`}
+                              onClick={() => setNoti(false)}
+                              className={`flex items-center gap-3 px-4 py-3 transition-colors ${dropdownHover}`}
+                            >
+                              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-[#EC4899] flex items-center justify-center shrink-0 text-white">
+                                <MapPin className="w-4 h-4" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium truncate">{item.title}</p>
+                                <p
+                                  className={`text-xs truncate ${
+                                    isDark ? "text-purple-300/70" : "text-purple-900/60"
+                                  }`}
+                                >
+                                  {item.location} ·{" "}
+                                  {new Date(item.createdAt).toLocaleDateString()}
+                                </p>
+                              </div>
+                            </Link>
+                          ))
+                      ) : (
+                        <div className="px-4 py-8 text-center text-sm opacity-60">
+                          No lost items yet
+                        </div>
+                      ))}
+
+                    {currentNot === "New found items" &&
+                      (itemData?.filter((i) => i.type === "found").length > 0 ? (
+                        itemData
+                          .filter((item) => item.type === "found")
+                          .slice(0, 6)
+                          .map((item) => (
+                            <Link
+                              key={item._id}
+                              to={`/item/${item._id}`}
+                              onClick={() => setNoti(false)}
+                              className={`flex items-center gap-3 px-4 py-3 transition-colors ${dropdownHover}`}
+                            >
+                              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#9333EA] to-[#EC4899] flex items-center justify-center shrink-0 text-white">
+                                <Package className="w-4 h-4" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium truncate">{item.title}</p>
+                                <p
+                                  className={`text-xs truncate ${
+                                    isDark ? "text-purple-300/70" : "text-purple-900/60"
+                                  }`}
+                                >
+                                  {item.location} ·{" "}
+                                  {new Date(item.createdAt).toLocaleDateString()}
+                                </p>
+                              </div>
+                            </Link>
+                          ))
+                      ) : (
+                        <div className="px-4 py-8 text-center text-sm opacity-60">
+                          No found items yet
+                        </div>
+                      ))}
+                  </div>
+
+                  <div
+                    className={`px-4 py-2.5 border-t text-center ${
+                      isDark ? "border-fuchsia-500/20" : "border-fuchsia-200"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNoti(false);
+                        navigate("/lost-found");
+                      }}
+                      className="text-xs text-[#EC4899] hover:underline font-semibold cursor-pointer"
+                    >
+                      View all in Lost &amp; Found →
+                    </button>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {item.location} • {new Date(item.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-              No lost items yet
-            </div>
-          )}
-        </div>
-      )}
-
-      {currentNot === "New found items" && (
-        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-          {itemData && itemData.length > 0 ? (
-            itemData.filter(item => item.type === "found").map((item) => (
-              <Link
-                key={item._id}
-                to={`/item/${item._id}`}
-                onClick={() => setNoti(false)}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-lg bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center shrink-0">
-                  <Package className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                    {item.location} • {new Date(item.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              </Link>
-            ))
-          ) : (
-            <div className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-              No found items yet
-            </div>
-          )}
-        </div>
-      )}
-
-    </div>
-
-    {/* Footer */}
-    <div className="px-4 py-2.5 border-t border-gray-200 dark:border-gray-700 text-center">
-      <button
-        onClick={() => {
-          setNoti(false);
-          if (currentNot === "new Lost item" || currentNot === "New found items") {
-            navigate("/lost-found");
-          } else {
-            navigate("/jobs");
-          }
-        }}
-        className="text-sm text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
-      >
-        View all
-      </button>
-    </div>
-  </div>
-)}
+              )}
             </div>
 
-            {/* USER — interactive profile */}
+            {/* USER MENU OR AUTH BUTTONS */}
             {userData ? (
               <div className="relative" ref={profileRef}>
-                <motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                <button
+                  type="button"
                   onClick={() => setShowProfile(!showProfile)}
                   aria-haspopup="menu"
                   aria-expanded={showProfile}
                   aria-label="Open profile menu"
-                  className={`group flex items-center gap-2 rounded-full p-1 pr-1 sm:pr-2.5 transition ${showProfile ? (isDark ? "bg-white/10" : "bg-slate-900/5") : ""} ${hoverBg}`}
+                  className={`flex items-center gap-2 rounded-full pl-1 pr-2.5 py-1 border transition cursor-pointer ${
+                    isDark
+                      ? "bg-[#190730]/80 border-fuchsia-500/25 hover:border-pink-400/50"
+                      : "bg-[#FAF5FF] border-fuchsia-200 hover:bg-fuchsia-100/60"
+                  }`}
                 >
-                  <span className="relative shrink-0 rounded-full bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] p-[2px] shadow-lg shadow-pink-500/30">
-                    <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-[#9333EA] to-[#EC4899] text-sm font-bold text-white">
+                  <span className="relative shrink-0 rounded-full bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] p-[2px]">
+                    <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-[#9333EA] text-xs font-bold text-white">
                       {userData.ProfileImage ? (
-                        <img loading="lazy" decoding="async"
+                        <img
+                          loading="lazy"
+                          decoding="async"
                           src={userData.ProfileImage}
                           alt={userData.name || "profile"}
                           className="h-full w-full object-cover"
@@ -380,36 +450,37 @@ const Navbar = () => {
                         firstLetter
                       )}
                     </span>
-                    <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-950">
-                      <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/60" />
-                    </span>
+                    <span className="absolute right-0 bottom-0 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#0E021D]" />
                   </span>
-                  <span className="hidden max-w-[9rem] text-left leading-tight md:block">
-                    <span className={`block truncate text-sm font-semibold ${isDark ? "text-white" : "text-slate-800"}`}>
-                      {userData.name || "Student"}
-                    </span>
-                    <span className={`block truncate text-[11px] ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-                      {userData.email}
-                    </span>
+
+                  <span
+                    className={`hidden sm:block max-w-[7rem] truncate text-xs xl:text-sm font-medium ${
+                      isDark ? "text-white" : "text-[#1E0B36]"
+                    }`}
+                  >
+                    {firstName}
                   </span>
+
                   <ChevronDown
-                    size={16}
-                    className={`shrink-0 transition-transform duration-300 ${showProfile ? "rotate-180" : ""} ${iconColor}`}
+                    size={14}
+                    className={`shrink-0 transition-transform duration-200 ${
+                      showProfile ? "rotate-180" : ""
+                    } ${isDark ? "text-purple-200" : "text-[#4C1D95]"}`}
                   />
-                </motion.button>
+                </button>
 
                 <AnimatePresence>
                   {showProfile && (
                     <motion.div
                       role="menu"
-                      initial={{ opacity: 0, y: -18, x: 24, scale: 0.94 }}
-                      animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -12, x: 16, scale: 0.96 }}
-                      transition={{ type: "spring", stiffness: 380, damping: 28, mass: 0.8 }}
+                      initial={{ opacity: 0, y: -14, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.96 }}
+                      transition={{ duration: 0.18 }}
                       style={{ transformOrigin: "top right" }}
-                      className={`absolute right-0 z-50 mt-3 flex max-h-[calc(100dvh-5.25rem)] w-80 max-w-[calc(100vw-1.5rem)] origin-top-right flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-purple-950/35 backdrop-blur-xl ${dropdownBg}`}
+                      className={`absolute right-0 z-50 mt-3 flex max-h-[calc(100dvh-5.25rem)] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border shadow-2xl shadow-purple-950/35 backdrop-blur-xl ${dropdownBg}`}
                     >
-                      {/* header */}
+                      {/* PROFILE CARD HEADER */}
                       <div className="relative shrink-0 overflow-hidden bg-linear-to-br from-[#240B47] via-[#9333EA] to-[#EC4899] px-4 pt-4 pb-3 text-white">
                         <div className="pointer-events-none absolute -top-10 -right-6 h-28 w-28 rounded-full border border-white/20" />
                         <div className="pointer-events-none absolute -right-2 -bottom-8 opacity-20">
@@ -419,7 +490,13 @@ const Navbar = () => {
                           <span className="relative shrink-0 rounded-full bg-white/25 p-[2px]">
                             <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#9333EA] text-lg font-bold">
                               {userData.ProfileImage ? (
-                                <img loading="lazy" decoding="async" src={userData.ProfileImage} alt="" className="h-full w-full object-cover" />
+                                <img
+                                  loading="lazy"
+                                  decoding="async"
+                                  src={userData.ProfileImage}
+                                  alt=""
+                                  className="h-full w-full object-cover"
+                                />
                               ) : (
                                 firstLetter
                               )}
@@ -436,9 +513,6 @@ const Navbar = () => {
                               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium">
                                 <Sparkles size={11} /> {completeness}% complete
                               </span>
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/90 px-2 py-0.5 text-[11px] font-semibold text-emerald-950">
-                                <Sparkles size={11} /> Free forever
-                              </span>
                             </div>
                           </div>
                         </div>
@@ -446,101 +520,115 @@ const Navbar = () => {
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: `${completeness}%` }}
-                            transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
+                            transition={{ duration: 0.6, ease: "easeOut" }}
                             className="h-full rounded-full bg-linear-to-r from-pink-200 to-amber-200"
                           />
                         </div>
                       </div>
 
-                      {/* quick stats */}
-                      <div className={`grid shrink-0 grid-cols-2 border-b ${isDark ? "border-white/10" : "border-slate-200/80"}`}>
+                      {/* QUICK STATS */}
+                      <div
+                        className={`grid shrink-0 grid-cols-2 border-b ${
+                          isDark ? "border-fuchsia-500/20" : "border-fuchsia-200"
+                        }`}
+                      >
                         {[
                           { value: "20L+", label: "Top packages", to: "/jobs" },
-                          { value: myPostCount, label: "Lost/Found", to: "/all-lost-found-items" },
+                          { value: myPostCount, label: "My Posts", to: "/all-lost-found-items" },
                         ].map((s) => (
                           <button
                             key={s.label}
-                            onClick={() => { setShowProfile(false); navigate(s.to); }}
-                            className={`group px-2 py-2.5 text-center transition ${dropdownHover}`}
+                            type="button"
+                            onClick={() => {
+                              setShowProfile(false);
+                              navigate(s.to);
+                            }}
+                            className={`group px-2 py-2.5 text-center transition cursor-pointer ${dropdownHover}`}
                           >
-                            <span className="block text-base font-bold text-[#EC4899] group-hover:scale-110 transition-transform">{s.value}</span>
+                            <span className="block text-base font-bold text-[#EC4899] group-hover:scale-105 transition-transform">
+                              {s.value}
+                            </span>
                             <span className="block text-[11px] opacity-70">{s.label}</span>
                           </button>
                         ))}
                       </div>
 
-                      {/* links — scrolls inside the box when the viewport is short */}
+                      {/* LINKS */}
                       <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
-                        {profileLinks.map((link, i) => {
+                        {profileLinks.map((link) => {
                           const Icon = link.icon;
                           return (
-                            <motion.div
+                            <Link
                               key={link.to}
-                              initial={{ opacity: 0, x: 36 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ type: "spring", stiffness: 420, damping: 30, delay: 0.05 + i * 0.055 }}
+                              to={link.to}
+                              onClick={() => setShowProfile(false)}
+                              className={`group flex items-center gap-3 rounded-xl px-3 py-2 transition ${dropdownHover}`}
                             >
-                              <Link
-                                to={link.to}
-                                onClick={() => setShowProfile(false)}
-                                className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${dropdownHover}`}
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${link.tint}`}
                               >
-                                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-110 group-hover:-rotate-3 ${link.tint}`}>
-                                  <Icon size={17} />
+                                <Icon size={16} />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-medium">
+                                  {link.label}
                                 </span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-sm font-medium">{link.label}</span>
-                                  <span className="block truncate text-[11px] opacity-60">{link.desc}</span>
+                                <span className="block truncate text-[11px] opacity-60">
+                                  {link.desc}
                                 </span>
-                                <ChevronRight size={15} className="-translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-70" />
-                              </Link>
-                            </motion.div>
+                              </span>
+                              <ChevronRight
+                                size={14}
+                                className="opacity-40 group-hover:opacity-90 transition"
+                              />
+                            </Link>
                           );
                         })}
-
-                        <button
-                          onClick={toggleTheme}
-                          className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${dropdownHover}`}
-                        >
-                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-110 ${isDark ? "bg-amber-500/15 text-amber-400" : "bg-indigo-500/15 text-indigo-500"}`}>
-                            {isDark ? <Sun size={17} /> : <Moon size={17} />}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-medium">{isDark ? "Light mode" : "Dark mode"}</span>
-                            <span className="block text-[11px] opacity-60">Switch the look</span>
-                          </span>
-                          <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${isDark ? "bg-[#EC4899]" : "bg-fuchsia-200"}`}>
-                            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${isDark ? "left-[18px]" : "left-0.5"}`} />
-                          </span>
-                        </button>
                       </nav>
 
                       <button
-                        onClick={() => { setShowProfile(false); handleLogout(); }}
-                        className="flex w-full shrink-0 items-center gap-3 border-t border-red-500/20 bg-red-500/10 px-5 py-3 text-sm font-medium text-red-500 transition hover:bg-red-500/20"
+                        type="button"
+                        onClick={() => {
+                          setShowProfile(false);
+                          handleLogout();
+                        }}
+                        className="flex w-full shrink-0 items-center gap-3 border-t border-rose-500/20 bg-rose-500/10 px-5 py-3 text-sm font-medium text-rose-400 transition hover:bg-rose-500/20 cursor-pointer"
                       >
                         <LogOut size={16} /> Logout
-                        <span className="ml-auto text-[11px] opacity-70">See you soon</span>
                       </button>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
             ) : (
-              <Link
-                to="/register"
-                className="hidden sm:inline-flex px-4 py-2 text-sm font-medium rounded-lg bg-linear-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white shadow-md shadow-pink-500/25 hover:scale-105 transition"
-              >
-                Sign Up
-              </Link>
+              <div className="hidden sm:flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-full border transition ${
+                    isDark
+                      ? "border-fuchsia-500/30 text-purple-100 hover:bg-[#190730]"
+                      : "border-fuchsia-200 text-[#4C1D95] hover:bg-fuchsia-50"
+                  }`}
+                >
+                  Log In
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-full bg-linear-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white shadow-md shadow-pink-500/25 hover:opacity-95 transition"
+                >
+                  Sign Up
+                </Link>
+              </div>
             )}
 
-            {/* MOBILE BTN */}
+            {/* MOBILE MENU BUTTON */}
             <button
+              type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className={`lg:hidden p-2 ${iconColor}`}
+              aria-label="Toggle navigation menu"
+              className={`lg:hidden ${iconBtnCls}`}
             >
-              {isOpen ? <X /> : <Menu />}
+              {isOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -553,118 +641,88 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className={`lg:hidden backdrop-blur-xl ${
+            className={`lg:hidden backdrop-blur-xl overflow-hidden ${
               isDark
                 ? "border-t border-fuchsia-500/20 bg-[#0E021D]/95"
                 : "border-t border-fuchsia-200/70 bg-white/95"
             }`}
           >
-            <div className="px-6 py-4 space-y-3">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    to={item.path}
-                    onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-2 ${
-                      isDark
-                        ? "text-purple-100/85 hover:text-pink-300"
-                        : "text-[#4C1D95]/85 hover:text-[#EC4899]"
-                    }`}
-                  >
-                    <Icon size={16} />
-                    {item.name}
-                  </Link>
-                );
-              })}
+            <div className="px-5 py-4 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isNavItemActive(item.path);
+                  return (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      onClick={() => setIsOpen(false)}
+                      className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium border transition ${
+                        active
+                          ? "bg-gradient-to-r from-[#9333EA] to-[#EC4899] border-transparent text-white"
+                          : isDark
+                          ? "bg-[#190730] border-fuchsia-500/20 text-purple-100"
+                          : "bg-[#FAF5FF] border-fuchsia-200 text-[#4C1D95]"
+                      }`}
+                    >
+                      <Icon size={15} />
+                      {item.name}
+                    </Link>
+                  );
+                })}
+              </div>
 
-              {userData && (
-                <>
-                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-fuchsia-500/20" : "border-fuchsia-200/70"}`} />
-
-                  {/* mobile profile card */}
+              {userData ? (
+                <div className={`pt-3 mt-3 border-t space-y-2 ${isDark ? "border-fuchsia-500/20" : "border-fuchsia-200"}`}>
                   <Link
                     to="/profile"
                     onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-3 rounded-2xl p-3 transition ${isDark ? "bg-[#190730] hover:bg-[#240B47]" : "bg-[#FAF5FF] hover:bg-fuchsia-100/70"}`}
+                    className={`flex items-center gap-3 rounded-xl p-2.5 ${
+                      isDark ? "bg-[#190730]" : "bg-[#FAF5FF]"
+                    }`}
                   >
-                    <span className="relative shrink-0 rounded-full bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] p-[2px]">
-                      <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-[#9333EA] font-bold text-white">
-                        {userData.ProfileImage ? (
-                          <img loading="lazy" decoding="async" src={userData.ProfileImage} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          firstLetter
-                        )}
-                      </span>
-                      <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-[#0E021D]" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#9333EA] to-[#EC4899] text-sm font-bold text-white shrink-0">
+                      {firstLetter}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={`flex items-center gap-1.5 font-semibold ${isDark ? "text-white" : "text-[#1E0B36]"}`}>
-                        <span className="truncate">{userData.name || "Student"}</span>
-                        <BadgeCheck size={15} className="shrink-0 text-[#EC4899]" />
-                      </span>
-                      <span className={`block truncate text-xs ${isDark ? "text-purple-200/70" : "text-purple-900/60"}`}>{userData.email}</span>
-                      <span className="mt-1 flex gap-1.5">
-                        <span className="rounded-full bg-pink-500/15 px-2 py-0.5 text-[11px] font-medium text-[#EC4899]">{completeness}% complete</span>
-                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-500">Free forever</span>
-                      </span>
+                      <span className="block text-sm font-semibold truncate">{userData.name}</span>
+                      <span className="block text-xs opacity-60 truncate">{userData.email}</span>
                     </span>
-                    <ChevronRight size={17} className="shrink-0 text-[#EC4899]" />
+                    <ChevronRight size={16} className="text-[#EC4899]" />
                   </Link>
-
-                  {profileLinks.slice(1).map((link) => {
-                    const Icon = link.icon;
-                    return (
-                      <Link
-                        key={link.to}
-                        to={link.to}
-                        onClick={() => setIsOpen(false)}
-                        className={`flex items-center gap-2 ${
-                          isDark
-                            ? "text-purple-100/85 hover:text-pink-300"
-                            : "text-[#4C1D95]/85 hover:text-[#EC4899]"
-                        }`}
-                      >
-                        <Icon size={16} />
-                        {link.label}
-                      </Link>
-                    );
-                  })}
 
                   <button
-                    onClick={() => { setIsOpen(false); handleLogout(); }}
-                    className="flex items-center gap-2 text-red-500 hover:text-red-400"
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-rose-500/10 text-rose-400 text-sm font-medium"
                   >
-                    <LogOut size={16} /> Logout
+                    <LogOut size={15} /> Logout
                   </button>
-                </>
-              )}
-
-              {!userData && (
-                <>
-                  <div className={`pt-3 mt-3 border-t ${isDark ? "border-fuchsia-500/20" : "border-fuchsia-200/70"}`} />
-
-                  <Link
-                    to="/register"
-                    onClick={() => setIsOpen(false)}
-                    className="w-full inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg bg-linear-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white transition"
-                  >
-                    Sign Up
-                  </Link>
-
+                </div>
+              ) : (
+                <div className="pt-3 mt-3 border-t border-fuchsia-500/20 flex gap-2">
                   <Link
                     to="/login"
                     onClick={() => setIsOpen(false)}
-                    className={`w-full inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border transition ${
+                    className={`flex-1 py-2 text-center text-sm font-medium rounded-xl border ${
                       isDark
-                        ? "border-pink-500/35 text-purple-100 hover:bg-[#190730]"
-                        : "border-fuchsia-200 text-[#4C1D95] hover:bg-fuchsia-50"
+                        ? "border-fuchsia-500/30 text-purple-100"
+                        : "border-fuchsia-200 text-[#4C1D95]"
                     }`}
                   >
-                    Login
+                    Log In
                   </Link>
-                </>
+                  <Link
+                    to="/register"
+                    onClick={() => setIsOpen(false)}
+                    className="flex-1 py-2 text-center text-sm font-semibold rounded-xl bg-linear-to-r from-[#9333EA] to-[#EC4899] text-white"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
               )}
             </div>
           </motion.div>

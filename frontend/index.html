@@ -4,10 +4,41 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/campusloop-logo.svg" />
     <link rel="apple-touch-icon" href="/campusloop-logo.svg" />
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#9333EA" />
     <meta name="description" content="CampusLoop — lost & found, marketplace, AI notes and AI mock interviews for your campus." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CampusLoop</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #0E021D;
+        color: #ffffff;
+      }
+      @keyframes cl-spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes cl-spin-reverse {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+      }
+      @keyframes cl-float {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-6px) scale(1.03); }
+      }
+      @keyframes cl-shimmer {
+        0% { background-position: -200% center; }
+        100% { background-position: 200% center; }
+      }
+      .cl-spin-slow { animation: cl-spin-slow 9s linear infinite; }
+      .cl-spin-reverse { animation: cl-spin-reverse 6s linear infinite; }
+      .cl-float { animation: cl-float 2.6s ease-in-out infinite; }
+      .cl-shimmer {
+        background-size: 200% auto;
+        animation: cl-shimmer 2.8s linear infinite;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

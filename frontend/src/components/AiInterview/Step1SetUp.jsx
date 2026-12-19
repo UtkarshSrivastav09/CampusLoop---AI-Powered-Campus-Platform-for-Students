@@ -9,7 +9,6 @@ import {
 } from "react-icons/fa"
 import axios from "axios"
 import toast from "react-hot-toast"
-import { useSelector } from "react-redux"
 import { serverUrl } from "../../main"
 import { useTheme } from "../../context/ThemeContext"
 
@@ -29,7 +28,6 @@ const features = [
 ]
 
 const Step1SetUp = ({ onStart }) => {
-  const userData = useSelector((state) => state.user.userData)
   const { isDark } = useTheme()
 
   const [role, setRole] = useState("")

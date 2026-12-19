@@ -116,7 +116,7 @@ export const updateProfile = async (req, res) => {
     const user = await UserModel.findByIdAndUpdate(
       req.userId,
       updateData,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     ).select("-password");
 
     if (!user) {
@@ -136,6 +136,68 @@ export const updateProfile = async (req, res) => {
     return res.status(500).json({ 
       success: false,
       message: "Server error while updating profile" 
+    });
+  }
+};
+
+/**
+ * Update user's Help & Portfolio profile cards (theme, photoFrame, profession
+ * headline, roles, summary, bio, skills, experience, education, up to 100
+ * certifications, social links).
+ * @route PUT /api/user/portfolio
+ * @access Private
+ */
+export const updatePortfolio = async (req, res) => {
+  try {
+    const incoming = req.body?.portfolio ?? req.body ?? {};
+    if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+      return res.status(400).json({ success: false, message: "Invalid portfolio payload" });
+    }
+
+    const sanitized = {
+      cardTheme: String(incoming.cardTheme || "royal-plum").slice(0, 40),
+      photoFrame: String(incoming.photoFrame || "royal-aurora").slice(0, 40),
+      headline: String(incoming.headline || "").trim().slice(0, 140),
+      roles: Array.isArray(incoming.roles)
+        ? incoming.roles.map((r) => String(r).trim().slice(0, 60)).filter(Boolean).slice(0, 10)
+        : [],
+      department: String(incoming.department || "").trim().slice(0, 100),
+      year: String(incoming.year || "").trim().slice(0, 40),
+      campusLocation: String(incoming.campusLocation || "").trim().slice(0, 80),
+      bio: String(incoming.bio || "").trim().slice(0, 800),
+      summary: String(incoming.summary || "").trim().slice(0, 2000),
+      github: String(incoming.github || "").trim().slice(0, 200),
+      linkedin: String(incoming.linkedin || "").trim().slice(0, 200),
+      website: String(incoming.website || "").trim().slice(0, 200),
+      targetCertCount: Math.min(200, Math.max(1, Number(incoming.targetCertCount) || 39)),
+      skills: Array.isArray(incoming.skills) ? incoming.skills.slice(0, 50) : [],
+      experience: Array.isArray(incoming.experience) ? incoming.experience.slice(0, 30) : [],
+      education: Array.isArray(incoming.education) ? incoming.education.slice(0, 20) : [],
+      certifications: Array.isArray(incoming.certifications)
+        ? incoming.certifications.slice(0, 100)
+        : [],
+    };
+
+    const user = await UserModel.findByIdAndUpdate(
+      req.userId,
+      { $set: { portfolio: sanitized } },
+      { returnDocument: "after", runValidators: true }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Portfolio cards updated",
+      user,
+    });
+  } catch (error) {
+    console.error("Error updating portfolio:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating portfolio",
     });
   }
 };

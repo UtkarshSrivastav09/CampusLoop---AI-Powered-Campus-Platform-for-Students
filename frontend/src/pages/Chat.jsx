@@ -1,8 +1,9 @@
-import React, { useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { useParams, useSearchParams } from "react-router-dom"
 import ChatMessages from "../components/ChatMessages"
 import MessageSideBar from "../components/MessageSideBar"
+import ChatHelpProfile from "../components/ChatHelpProfile"
 import { useTheme } from "../context/ThemeContext"
 import { setSelectedUser } from "../redux/messageSlice"
 import { fetchAllUsers } from "../servers/api"
@@ -17,6 +18,9 @@ const Chat = () => {
   )
   const dispatch = useDispatch()
   const { isDark } = useTheme()
+
+  const [showHelp, setShowHelp] = useState(() => searchParams.get("tab") === "help")
+  const [browseUsersTick, setBrowseUsersTick] = useState(0)
 
   useEffect(() => {
     if (!targetUserId) return
@@ -35,6 +39,23 @@ const Chat = () => {
     }
   }, [targetUserId, conversationUsers, allUsers, selectedUser?._id, dispatch])
 
+  const handleOpenHelp = () => {
+    setShowHelp(true)
+  }
+
+  const handleSelectConversation = () => {
+    setShowHelp(false)
+  }
+
+  const handleBrowseUsers = () => {
+    setShowHelp(false)
+    dispatch(setSelectedUser(null))
+    setBrowseUsersTick((n) => n + 1)
+  }
+
+  const showingRightHelp = showHelp || !selectedUser
+  const showSidebarOnMobile = !selectedUser && !showHelp
+
   return (
     <div
       className={`min-h-[calc(100svh-4rem)] p-2 sm:p-4 lg:p-6 ${
@@ -50,22 +71,34 @@ const Chat = () => {
             : "border-fuchsia-200 bg-white shadow-fuchsia-200/30"
         }`}
       >
-        {/* LEFT SIDEBAR - Show on desktop always, on mobile only when no user selected */}
+        {/* LEFT SIDEBAR - Show on desktop always; on mobile when no chat or help view active */}
         <div
           className={`${
-            selectedUser ? "hidden" : "flex"
+            showSidebarOnMobile ? "flex" : "hidden"
           } lg:flex w-full lg:w-80 xl:w-96 shrink-0 h-full`}
         >
-          <MessageSideBar />
+          <MessageSideBar
+            onOpenHelp={handleOpenHelp}
+            onSelectConversation={handleSelectConversation}
+            showHelp={showHelp}
+            browseUsersTick={browseUsersTick}
+          />
         </div>
 
-        {/* CHAT MESSAGES - Show on desktop always, on mobile only when user selected */}
+        {/* RIGHT WORKSPACE - Live Chat or Help & Designable Profile Showcase */}
         <div
           className={`flex-1 min-w-0 h-full flex-col ${
-            selectedUser ? "flex" : "hidden lg:flex"
+            !showSidebarOnMobile ? "flex" : "hidden lg:flex"
           }`}
         >
-          <ChatMessages />
+          {showingRightHelp ? (
+            <ChatHelpProfile
+              onBackToChats={() => setShowHelp(false)}
+              onBrowseUsers={handleBrowseUsers}
+            />
+          ) : (
+            <ChatMessages onOpenHelp={handleOpenHelp} />
+          )}
         </div>
       </div>
     </div>

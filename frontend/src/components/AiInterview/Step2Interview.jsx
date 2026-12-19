@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import maleVideo from "../../assets/male.mp4"
 import femaleVideo from "../../assets/female.mp4"
 import Timer from "./Timer"
@@ -31,6 +31,7 @@ const Step2Interview = ({ interviewData, onFinish }) => {
   const videoRef = useRef(null)
   const recognitionRef = useRef(null)
   const baseAnswerRef = useRef("")
+  const submitAnswerRef = useRef(null)
 
   const currentQuestion = questions[currentIndex]?.question || ""
   const currentTimeLimit = questions[currentIndex]?.timeLimit || 60
@@ -89,7 +90,7 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
   /* ---------- SPEAK TEXT ---------- */
 
-  const speakText = (text)=>{
+  const speakText = useCallback((text)=>{
 
     return new Promise(resolve=>{
 
@@ -116,7 +117,7 @@ const Step2Interview = ({ interviewData, onFinish }) => {
       utterance.onend = ()=>{
         setIsAIPlaying(false)
         videoRef.current?.pause()
-        videoRef.current.currentTime = 0
+        if (videoRef.current) videoRef.current.currentTime = 0
         resolve()
       }
 
@@ -129,7 +130,7 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
     })
 
-  }
+  },[selectedVoice])
 
   /* ---------- INTRO + QUESTION FLOW ---------- */
 
@@ -166,7 +167,7 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
     runInterview()
 
-  },[selectedVoice,isIntroPhase,currentIndex])
+  },[selectedVoice,isIntroPhase,currentIndex,speakText,userName,currentQuestion,questions.length])
 
   /* ---------- TIMER RESET ---------- */
 
@@ -192,9 +193,9 @@ const Step2Interview = ({ interviewData, onFinish }) => {
 
   useEffect(()=>{
     if(timeLeft===0 && !isAIPlaying && !isIntroPhase){
-      handleSubmitAnswer(true)
+      submitAnswerRef.current?.(true)
     }
-  },[timeLeft])
+  },[timeLeft,isAIPlaying,isIntroPhase])
 
   /* ---------- SPEECH RECOGNITION ---------- */
 
@@ -324,6 +325,10 @@ const Step2Interview = ({ interviewData, onFinish }) => {
     }
 
   }
+
+  useEffect(() => {
+    submitAnswerRef.current = handleSubmitAnswer
+  })
 
   return (
 

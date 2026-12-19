@@ -1,6 +1,7 @@
 import React from "react"
 import { motion } from "framer-motion"
 import { BsRobot, BsMic, BsClock } from "react-icons/bs"
+import { useNavigate } from "react-router-dom"
 import { useTheme } from "../../context/ThemeContext"
 
 import image1 from "../../assets/ai-ans.png"
@@ -55,17 +56,18 @@ const features = [
 const AiInterviewSteps = () => {
 
   const { isDark } = useTheme()
+  const navigate = useNavigate()
 
   const cardStyle = isDark
     ? "bg-white/5 border-[#EC4899]/20 text-white"
     : "bg-white border-fuchsia-200 text-[#240B47] shadow-sm"
 
   return (
-    <section className="max-w-7xl mx-auto px-4 py-24 transition-all duration-300">
+    <section className="max-w-7xl mx-auto px-4 py-10 sm:py-14 transition-all duration-300">
 
       {/* ---------------- TIMELINE SECTION ---------------- */}
 
-      <h2 className={`text-center text-3xl md:text-4xl font-bold mb-16 ${isDark ? "text-white" : "text-[#190730]"}`}>
+      <h2 className={`text-center text-3xl md:text-4xl font-bold mb-10 ${isDark ? "text-white" : "text-[#190730]"}`}>
         How AI Interview Works
       </h2>
 
@@ -146,7 +148,7 @@ const AiInterviewSteps = () => {
 
       {/* ---------------- FEATURES SECTION ---------------- */}
 
-      <h2 className={`text-center text-3xl md:text-4xl font-bold mt-32 mb-16 ${isDark ? "text-white" : "text-[#190730]"}`}>
+      <h2 className={`text-center text-3xl md:text-4xl font-bold mt-20 mb-10 ${isDark ? "text-white" : "text-[#190730]"}`}>
         Advanced AI <span className="text-[#EC4899]">Capabilities</span>
       </h2>
 
@@ -186,7 +188,7 @@ const AiInterviewSteps = () => {
       {/* ---------------- INTERVIEW MODES ---------------- */}
 
 <h2
-  className={`text-center text-3xl md:text-4xl font-bold mt-32 mb-20 ${
+  className={`text-center text-3xl md:text-4xl font-bold mt-20 mb-12 ${
     isDark ? "text-white" : "text-[#190730]"
   }`}
 >
@@ -229,21 +231,33 @@ const AiInterviewSteps = () => {
   </div>
 
 
-  {/* CENTER TITLE */}
-  <div className="text-center hidden lg:block">
+  {/* CENTER FEATURE HIGHLIGHT */}
+  <motion.div
+    initial={{ opacity: 0, y: 30 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true }}
+    className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] p-8 text-center text-white shadow-xl"
+  >
+    <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full border border-white/20" />
+    <div className="pointer-events-none absolute -bottom-12 -left-8 h-36 w-36 rounded-full border border-white/15" />
 
-    <motion.h3
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className={`text-3xl font-bold ${
-        isDark ? "text-white" : "text-[#190730]"
-      }`}
+    <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider mb-3">
+      Real-Time AI Coach
+    </span>
+    <h3 className="text-2xl font-bold leading-snug mb-2">
+      Practice Like the Real Day
+    </h3>
+    <p className="text-sm text-purple-100/90 leading-relaxed mb-5">
+      Switch effortlessly between Behavioral HR, Deep Technical, and Resume-Based mock interviews with instant scoring on confidence, clarity &amp; accuracy.
+    </p>
+    <button
+      type="button"
+      onClick={() => navigate("/ai-interview/start")}
+      className="px-5 py-2.5 rounded-xl bg-white text-[#9333EA] font-semibold text-sm shadow-md hover:bg-purple-50 transition cursor-pointer"
     >
-      Multiple Interview <span className="text-[#EC4899]">Modes</span>
-    </motion.h3>
-
-  </div>
+      Start Practice →
+    </button>
+  </motion.div>
 
 
   {/* RIGHT SIDE */}

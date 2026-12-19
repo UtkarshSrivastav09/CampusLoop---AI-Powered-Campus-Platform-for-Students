@@ -15,7 +15,6 @@ import {
   Bell,
   LayoutGrid,
   List,
-  Sparkles,
   ArrowRight,
   PackageSearch,
 } from "lucide-react"
@@ -163,44 +162,47 @@ const LostAndFound = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* HERO BANNER */}
-        <div className={`rounded-3xl border p-6 sm:p-8 relative overflow-hidden ${cardSurface}`}>
-          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#EC4899]/15 blur-3xl" />
+        {/* HERO BANNER — MATCHING JOBS COVER THEME */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#9333EA] via-[#EC4899] to-[#FF5A5F] px-6 py-8 sm:px-10 text-white shadow-2xl shadow-[#190730]/25"
+        >
+          <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full border border-white/20" />
+          <div className="pointer-events-none absolute -bottom-16 -left-8 h-52 w-52 rounded-full border border-white/15" />
 
-          <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                  isDark
-                    ? "bg-pink-500/15 border-pink-500/30 text-pink-300"
-                    : "bg-pink-50 border-pink-200 text-[#BE185D]"
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                Campus Recovery Hub
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+                </span>
+                LIVE · Campus Recovery Hub
               </span>
 
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
                 Campus{" "}
-                <span className="bg-gradient-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] bg-clip-text text-transparent">
+                <span className="bg-linear-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">
                   Lost &amp; Found
                 </span>
               </h1>
 
-              <p className={`text-sm sm:text-base leading-relaxed ${subText}`}>
+              <p className="text-sm sm:text-base leading-relaxed text-purple-100/90">
                 Search reported belongings across campus, verify ownership securely, and connect directly with finders via real-time chat.
               </p>
 
               {/* STATS ROW */}
-              <div className="flex flex-wrap gap-2.5 pt-1 text-xs">
-                <span className={`px-3 py-1.5 rounded-xl border ${isDark ? "bg-[#120424] border-fuchsia-500/20" : "bg-[#FAF5FF] border-fuchsia-200"}`}>
-                  <strong className={isDark ? "text-white" : "text-[#1E0B36]"}>{total || itemData.length}</strong> Total Listings
+              <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                <span className="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur font-medium text-white">
+                  <strong>{total || itemData.length}</strong> Total Listings
                 </span>
-                <span className={`px-3 py-1.5 rounded-xl border ${isDark ? "bg-[#120424] border-fuchsia-500/20" : "bg-[#FAF5FF] border-fuchsia-200"}`}>
-                  <strong className="text-rose-400">{lostCount}</strong> Lost on Page
+                <span className="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur font-medium text-white">
+                  <strong className="text-amber-200">{lostCount}</strong> Lost on Page
                 </span>
-                <span className={`px-3 py-1.5 rounded-xl border ${isDark ? "bg-[#120424] border-fuchsia-500/20" : "bg-[#FAF5FF] border-fuchsia-200"}`}>
-                  <strong className="text-emerald-400">{foundCount}</strong> Found on Page
+                <span className="px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur font-medium text-white">
+                  <strong className="text-emerald-200">{foundCount}</strong> Found on Page
                 </span>
               </div>
             </div>
@@ -210,7 +212,7 @@ const LostAndFound = () => {
               <button
                 type="button"
                 onClick={() => navigate("/lost-found/add")}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#EC4899] to-[#FF5A5F] text-white font-semibold text-sm shadow-lg shadow-pink-500/25 hover:opacity-95 transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-semibold text-sm shadow-lg transition hover:scale-105 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Report Lost / Found
@@ -221,26 +223,18 @@ const LostAndFound = () => {
                   <button
                     type="button"
                     onClick={() => navigate("/item/myclaim")}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer ${
-                      isDark
-                        ? "bg-[#120424] border-fuchsia-500/25 text-purple-100 hover:bg-[#240B47]"
-                        : "bg-white border-fuchsia-200 text-[#4C1D95] hover:bg-fuchsia-50"
-                    }`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
                   >
-                    <ClipboardList className="w-4 h-4 text-[#EC4899]" />
+                    <ClipboardList className="w-4 h-4" />
                     My Claims
                   </button>
 
                   <button
                     type="button"
                     onClick={() => navigate("/item/claim-request")}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer ${
-                      isDark
-                        ? "bg-[#120424] border-fuchsia-500/25 text-purple-100 hover:bg-[#240B47]"
-                        : "bg-white border-fuchsia-200 text-[#4C1D95] hover:bg-fuchsia-50"
-                    }`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
                   >
-                    <Bell className="w-4 h-4 text-[#FF5A5F]" />
+                    <Bell className="w-4 h-4" />
                     Claim Requests
                   </button>
                 </>
@@ -249,7 +243,7 @@ const LostAndFound = () => {
           </div>
 
           {/* 3-STEP RECOVERY STRIP */}
-          <div className={`mt-6 pt-5 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 ${isDark ? "border-fuchsia-500/20" : "border-fuchsia-200"}`}>
+          <div className="relative mt-6 pt-5 border-t border-white/20 grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
               { icon: Search, title: "1. Search or Post", desc: "Filter by item type, category, or campus location" },
               { icon: ShieldCheck, title: "2. Verify Ownership", desc: "Submit identifying details so items reach the real owner" },
@@ -259,22 +253,20 @@ const LostAndFound = () => {
               return (
                 <div
                   key={step.title}
-                  className={`flex items-start gap-3 p-3 rounded-xl border ${
-                    isDark ? "bg-[#120424]/70 border-fuchsia-500/15" : "bg-[#FAF5FF] border-fuchsia-200/80"
-                  }`}
+                  className="flex items-start gap-3 p-3 rounded-xl bg-white/12 border border-white/15 backdrop-blur-xs"
                 >
-                  <div className="p-2 rounded-lg bg-gradient-to-br from-[#9333EA] to-[#EC4899] text-white shrink-0">
+                  <div className="p-2 rounded-lg bg-white/20 text-white shrink-0">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold">{step.title}</p>
-                    <p className={`text-[11px] mt-0.5 ${mutedText}`}>{step.desc}</p>
+                    <p className="text-xs font-semibold text-white">{step.title}</p>
+                    <p className="text-[11px] mt-0.5 text-purple-100/85">{step.desc}</p>
                   </div>
                 </div>
               )
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* SEARCH & FILTER BAR */}
         <div className={`rounded-2xl border p-4 sm:p-5 space-y-4 ${cardSurface}`}>

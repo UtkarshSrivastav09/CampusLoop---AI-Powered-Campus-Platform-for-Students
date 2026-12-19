@@ -2,6 +2,8 @@ import http from "http";
 import express from "express";
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
+import { createAdapter } from "@socket.io/redis-adapter";
+import { logger } from "./config/logger.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -88,5 +90,45 @@ io.on("connection", (socket) => {
     emitOnlineUsers();
   });
 });
+
+let redisSubClient = null;
+
+/**
+ * Attach @socket.io/redis-adapter when a live Redis client is available so
+ * Socket.IO rooms and broadcasts scale across multiple backend instances.
+ */
+export async function initSocketAdapter(redisClient) {
+  if (!redisClient) return false;
+  try {
+    const subClient = redisClient.duplicate();
+    await subClient.connect();
+    io.adapter(createAdapter(redisClient, subClient));
+    redisSubClient = subClient;
+    logger.info({ backend: "redis-adapter" }, "Socket.IO Redis adapter enabled");
+    return true;
+  } catch (err) {
+    logger.warn(
+      { err: err.message },
+      "Socket.IO Redis adapter unavailable — using in-memory adapter"
+    );
+    return false;
+  }
+}
+
+export async function closeSocketAdapter() {
+  if (redisSubClient) {
+    const sub = redisSubClient;
+    redisSubClient = null;
+    try {
+      await sub.quit();
+    } catch {
+      try {
+        sub.disconnect();
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
 
 export { app, server, io };

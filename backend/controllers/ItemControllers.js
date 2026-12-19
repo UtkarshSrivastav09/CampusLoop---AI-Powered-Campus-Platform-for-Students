@@ -3,6 +3,7 @@ import User from "../models/User.Models.js";
 import ClaimedModel from "../models/claimed.models.js";
 import uploadOnCloudinary from "../config/cloudinary.js";
 import { parsePagination, paginatedMeta } from "../utils/pagination.js";
+import { getCache, setCache, invalidatePrefix } from "../config/redis.js";
 
 export const createItem = async (req, res) => {
   try {
@@ -52,6 +53,8 @@ export const createItem = async (req, res) => {
     });
 
     console.log("[CREATE_ITEM] Item created:", item._id);
+    await invalidatePrefix("items:");
+
     res.status(201).json({
       message: "Item posted successfully",
       item,
@@ -90,6 +93,7 @@ export const updateItem = async (req, res) => {
     }
 
     await item.save()
+    await invalidatePrefix("items:");
     return res.status(200).json({ message: 'Item updated', item })
   } catch (error) {
     console.error('Update item error:', error)
@@ -107,6 +111,7 @@ export const deleteItem = async (req, res) => {
     if (String(item.postedBy) !== String(userId)) return res.status(403).json({ message: 'Not allowed' })
 
     await Item.findByIdAndDelete(id)
+    await invalidatePrefix("items:");
 
     return res.status(200).json({ message: 'Item deleted' })
   } catch (error) {
@@ -131,6 +136,21 @@ export const getAllItems = async (req, res) => {
       filter.$or = [{ title: rx }, { description: rx }, { location: rx }];
     }
 
+    const cacheKey = `items:${JSON.stringify({
+      type: type || "",
+      category: category || "",
+      status: status || "",
+      search: (search || "").trim().toLowerCase(),
+      page,
+      limit,
+    })}`;
+
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.setHeader("X-Cache", "HIT");
+      return res.status(200).json(cached);
+    }
+
     const [items, total] = await Promise.all([
       Item.find(filter)
         .populate("postedBy", "name email phone ProfileImage")
@@ -141,12 +161,17 @@ export const getAllItems = async (req, res) => {
       Item.countDocuments(filter),
     ]);
 
-    res.status(200).json({
+    const payload = {
       success: true,
       count: items.length,
       ...paginatedMeta(total, page, limit),
       items,
-    });
+    };
+
+    await setCache(cacheKey, payload, 60);
+    res.setHeader("X-Cache", "MISS");
+
+    res.status(200).json(payload);
   } catch (error) {
     console.error("Get items error:", error);
     res.status(500).json({

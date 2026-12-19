@@ -16,9 +16,9 @@ const Footer = () => {
       }`}
     >
       {/* GLOW */}
-      <div className="absolute inset-0 flex justify-center">
+      <div className="pointer-events-none absolute inset-0 flex justify-center">
         <div
-          className={`w-125 h-125 blur-[160px] rounded-full ${
+          className={`w-72 h-72 sm:w-125 sm:h-125 blur-[160px] rounded-full ${
             isDark ? "bg-pink-600/20" : "bg-fuchsia-400/15"
           }`}
         />

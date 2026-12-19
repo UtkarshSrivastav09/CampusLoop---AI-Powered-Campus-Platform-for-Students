@@ -187,7 +187,7 @@ export const updateTheme = async (req, res) => {
     const user = await UserModel.findByIdAndUpdate(
       userId,
       { theme },
-      { new: true }
+      { returnDocument: "after" }
     ).select("theme");
 
     return res.json({

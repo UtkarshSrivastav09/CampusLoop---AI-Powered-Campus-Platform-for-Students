@@ -69,106 +69,110 @@ const HeroSlider = () => {
   const current = slides[index]
 
   return (
-    <div className="relative w-full lg:h-screen h-[70vh] overflow-hidden">
-      {/* SLIDES — stacked, crossfaded with opacity only */}
+    <div className="relative w-full min-h-[540px] sm:min-h-[600px] sm:h-[78vh] lg:h-[90vh] overflow-hidden flex items-center">
+      {/* MAIN BACKGROUND IMAGES — stacked, GPU opacity crossfade */}
       {slides.map((slide, i) => (
         <img
           key={slide.path}
           src={slide.image}
-          alt=""
+          alt={slide.title}
           aria-hidden={i !== index}
           loading={i === 0 ? "eager" : "lazy"}
           fetchPriority={i === 0 ? "high" : undefined}
           decoding="async"
           draggable={false}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${
-            i === index ? "opacity-100" : "opacity-0 pointer-events-none"
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ease-in-out ${
+            i === index ? "opacity-100 scale-100" : "opacity-0 pointer-events-none"
           }`}
         />
       ))}
 
-      {/* OVERLAY */}
-      <div className="absolute inset-0 bg-linear-to-r from-[#0E021D]/80 via-[#190730]/50 to-transparent" />
+      {/* OVERLAY — keeps background image visible while ensuring readable contrast on mobile & desktop */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0E021D]/90 via-[#190730]/55 to-[#0E021D]/30 sm:bg-gradient-to-r sm:from-[#0E021D]/85 sm:via-[#190730]/50 sm:to-transparent" />
 
       {/* TEXT */}
-      <div className="relative z-10 h-full flex items-center px-10 md:px-20">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-10 md:px-16 pt-10 pb-16 sm:py-14">
         <motion.div
           key={index}
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
           className="max-w-xl"
         >
           {userData && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-medium text-white backdrop-blur">
+            <div className="mb-3 sm:mb-4 flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-white/15 px-3 py-1 text-xs sm:text-sm font-medium text-white backdrop-blur">
                 Welcome back, {(userData.name || "Student").split(" ")[0]} 👋
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/90 px-3 py-1 text-sm font-semibold text-emerald-950">
-                <Sparkles size={14} /> Free forever
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/90 px-3 py-1 text-xs sm:text-sm font-semibold text-emerald-950">
+                <Sparkles size={13} /> Free forever
               </span>
             </div>
           )}
 
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white mb-3 sm:mb-4">
             {current.title}
           </h1>
 
-          <p className="text-purple-200 text-lg md:text-xl mb-6">
+          <p className="text-purple-100/95 text-sm sm:text-lg md:text-xl mb-5 sm:mb-6 leading-relaxed">
             {current.subtitle}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
+              type="button"
               onClick={() => navigate(current.path)}
-              className="bg-linear-to-r from-[#9333EA] to-[#EC4899] px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:scale-105 transition"
+              className="bg-linear-to-r from-[#9333EA] to-[#EC4899] px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base text-white font-semibold shadow-lg hover:scale-105 transition cursor-pointer"
             >
               Explore Now
             </button>
             <button
+              type="button"
               onClick={() => navigate("/lost-found/add")}
-              className="rounded-xl border border-white/40 bg-white/10 px-6 py-3 font-semibold text-white backdrop-blur transition hover:bg-white/20"
+              className="rounded-xl border border-white/40 bg-white/10 px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white backdrop-blur transition hover:bg-white/20 cursor-pointer"
             >
               + Post Lost Item
             </button>
           </div>
 
-          {/* HOME SEARCH — lands on the listing page pre-filtered via ?q= */}
+          {/* HOME SEARCH — responsive stacked/row layout for mobile & desktop */}
           <form
             onSubmit={handleSearch}
-            className="mt-6 flex max-w-lg items-center gap-2 rounded-2xl bg-white/95 p-2 shadow-xl"
+            className="mt-5 sm:mt-6 flex flex-col sm:flex-row max-w-lg items-stretch sm:items-center gap-2 rounded-2xl bg-white/95 p-2 shadow-xl"
           >
             <select
               value={scope}
               onChange={(e) => setScope(e.target.value)}
               aria-label="Search in"
-              className="hidden rounded-xl bg-[#FAF5FF] px-2 py-2 text-sm font-medium text-[#3B0764] outline-none sm:block"
+              className="rounded-xl bg-[#FAF5FF] px-3 py-2 text-xs sm:text-sm font-semibold text-[#3B0764] outline-none"
             >
-              <option value="lost">Lost & Found</option>
+              <option value="lost">Lost &amp; Found</option>
               <option value="jobs">Jobs &amp; Internships</option>
             </select>
-            <div className="relative flex-1">
-              <Search size={16} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-purple-300" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search items, books, location…"
-                aria-label="Search CampusLoop"
-                className="w-full rounded-xl py-2 pl-8 pr-2 text-sm text-[#240B47] outline-none placeholder:text-purple-300"
-              />
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <div className="relative flex-1 min-w-0">
+                <Search size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-purple-400" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search items, books, location…"
+                  aria-label="Search CampusLoop"
+                  className="w-full rounded-xl py-2 pl-8 pr-2 text-xs sm:text-sm text-[#240B47] outline-none placeholder:text-purple-400"
+                />
+              </div>
+              <button
+                type="submit"
+                className="shrink-0 rounded-xl bg-linear-to-r from-[#9333EA] to-[#EC4899] px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:scale-105 cursor-pointer"
+              >
+                Search
+              </button>
             </div>
-            <button
-              type="submit"
-              className="rounded-xl bg-linear-to-r from-[#9333EA] to-[#EC4899] px-4 py-2 text-sm font-semibold text-white transition hover:scale-105"
-            >
-              Search
-            </button>
           </form>
         </motion.div>
       </div>
 
       {/* DOTS */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-3">
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex gap-2.5 sm:gap-3">
         {slides.map((slide, i) => (
           <button
             key={slide.path}

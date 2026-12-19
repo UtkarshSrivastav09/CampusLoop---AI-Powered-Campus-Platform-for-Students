@@ -47,7 +47,7 @@ export const ThemeProvider = ({ children }) => {
           theme: res.data.theme,
         })
       );
-    } catch (err) {
+    } catch {
       console.error("Theme update failed");
     }
   };
@@ -59,4 +59,5 @@ export const ThemeProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => useContext(ThemeContext);

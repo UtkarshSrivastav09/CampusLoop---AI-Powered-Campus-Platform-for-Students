@@ -14,21 +14,21 @@ const AiInterviewNavbar = () => {
 
   return (
 
-<header className="w-full h-16 px-4 md:px-8 flex items-center justify-between transition-all duration-300">
+<header className="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-1 flex items-center justify-between transition-all duration-300">
 
 {/* LEFT SIDE */}
 <div
-className="flex items-center gap-3 cursor-pointer"
+className="flex items-center gap-2.5 cursor-pointer"
 onClick={()=>navigate("/")}
 >
 
 <img loading="lazy" decoding="async"
 src={logo}
 alt="AI Interview"
-className="w-9 h-9 object-contain"
+className="w-7 h-7 object-contain"
 />
 
-<h1 className="text-lg md:text-xl font-semibold leading-none">
+<h1 className="text-base md:text-lg font-semibold leading-none">
 
 <span className={titleMain}>
 AI
@@ -45,11 +45,11 @@ AI
 
 
 {/* RIGHT SIDE */}
-<div className="flex items-center gap-4 relative">
+<div className="flex items-center gap-3 relative">
 
-<span className={`flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-500/40 ${freeText}`}>
-<Sparkles className="w-5 h-5 text-emerald-500"/>
-<span className="text-sm font-semibold">Free · Unlimited</span>
+<span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/40 ${freeText}`}>
+<Sparkles className="w-3.5 h-3.5 text-emerald-500"/>
+<span className="text-xs font-semibold">Free · Unlimited</span>
 </span>
 
 </div>

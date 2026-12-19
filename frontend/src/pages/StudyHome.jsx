@@ -7,7 +7,7 @@ const StudyHome = () => {
   
   const { isDark } = useTheme()
   return (
-    <div>
+    <div className={isDark ? "min-h-screen bg-[#0E021D] text-white" : "min-h-screen bg-[#FAF5FF] text-[#1E0B36]"}>
         <ExamNavbar/>
         <HeroExam/>
     </div>

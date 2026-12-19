@@ -1,4 +1,6 @@
 import JobModel from "../models/Job.Models.js";
+import { invalidatePrefix } from "../config/redis.js";
+import { startJobSyncQueue } from "../queues/jobQueue.js";
 
 /**
  * Auto-fetching of LIVE jobs/internships.
@@ -150,19 +152,17 @@ export const refreshJobs = async () => {
 
   if (ops.length) await JobModel.bulkWrite(ops, { ordered: false });
   const purged = await JobModel.deleteMany({ expiresAt: { $lt: new Date() } });
+  await invalidatePrefix("jobs:");
   console.log(`[JobsSync] upserted ${ops.length} jobs, purged ${purged.deletedCount} expired`);
-  return ops.length;
+  return { upserted: ops.length, purged: purged.deletedCount };
 };
 
-/** Start the auto-refresh loop. Safe to call silently — failures are logged, never crash the server. */
+/** Start the auto-refresh queue loop. Safe to call silently — failures are logged, never crash the server. */
 export const startJobSync = () => {
-  const run = () =>
-    refreshJobs().catch((e) => console.error("[JobsSync] refresh failed:", e.message));
-
-  const firstTimer = setTimeout(run, 8000);
   const hours = Math.max(0.25, Number(process.env.JOB_SYNC_INTERVAL_HOURS) || 1);
-  const timer = setInterval(run, hours * 60 * 60 * 1000);
+  const firstTimer = setTimeout(() => {
+    startJobSyncQueue(refreshJobs, hours * 60 * 60 * 1000);
+  }, 8000);
   firstTimer.unref?.();
-  timer.unref?.();
   console.log(`[JobsSync] auto-refresh scheduled every ${hours}h`);
 };

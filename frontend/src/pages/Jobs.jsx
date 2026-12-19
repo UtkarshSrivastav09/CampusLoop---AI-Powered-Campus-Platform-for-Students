@@ -63,6 +63,7 @@ const Jobs = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastFetchedAt, setLastFetchedAt] = useState(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [selected, setSelected] = useState(null);
   const [savedOnly, setSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState(() => {
@@ -81,6 +82,7 @@ const Jobs = () => {
     const data = await fetchJobs({ ...filters, limit: 100 });
     setJobs(Array.isArray(data?.jobs) ? data.jobs : []);
     if (data?.lastFetchedAt) setLastFetchedAt(data.lastFetchedAt);
+    setNowMs(data?.serverTime ? new Date(data.serverTime).getTime() : Date.now());
     setLoading(false);
     setRefreshing(false);
   }, [filters]);
@@ -114,7 +116,7 @@ const Jobs = () => {
 
   const deadlinePill = (job) => {
     if (!job.deadline) return null;
-    const days = Math.ceil((new Date(job.deadline).getTime() - Date.now()) / 86400000);
+    const days = Math.ceil((new Date(job.deadline).getTime() - nowMs) / 86400000);
     if (days < 0) return null;
     return (
       <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${days <= 3 ? "bg-red-500/15 text-red-500" : "bg-amber-500/15 text-amber-600 dark:text-amber-300"}`}>

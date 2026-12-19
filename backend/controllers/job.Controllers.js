@@ -1,5 +1,6 @@
 import JobModel from "../models/Job.Models.js";
 import UserModel from "../models/User.Models.js";
+import { getCache, setCache, invalidatePrefix } from "../config/redis.js";
 
 const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -43,6 +44,20 @@ export const getJobs = async (req, res) => {
 
     const cap = Math.min(100, Math.max(1, Number(limit) || 60));
     const sortObj = sort === "package" ? { salaryMaxLpa: -1, postedAt: -1 } : { postedAt: -1, createdAt: -1 };
+    const cacheKey = `jobs:${JSON.stringify({
+      q: (q || "").trim().toLowerCase(),
+      type: type || "all",
+      workplace: workplace || "all",
+      minLpa: Number.isFinite(min) ? min : 0,
+      sort: sort || "newest",
+      cap,
+    })}`;
+
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      res.setHeader("X-Cache", "HIT");
+      return res.status(200).json({ ...cached, serverTime: now });
+    }
 
     const [jobs, total] = await Promise.all([
       JobModel.find(filter)
@@ -58,10 +73,12 @@ export const getJobs = async (req, res) => {
       null
     );
 
+    const payload = { jobs, total, lastFetchedAt };
+    await setCache(cacheKey, payload, 120);
+    res.setHeader("X-Cache", "MISS");
+
     return res.status(200).json({
-      jobs,
-      total,
-      lastFetchedAt,
+      ...payload,
       serverTime: now,
     });
   } catch (error) {
@@ -126,6 +143,7 @@ export const createJob = async (req, res) => {
       postedBy: req.userId,
     });
 
+    await invalidatePrefix("jobs:");
     return res.status(201).json({ message: "Job posted successfully", job });
   } catch (error) {
     console.error("Create Job Error:", error);

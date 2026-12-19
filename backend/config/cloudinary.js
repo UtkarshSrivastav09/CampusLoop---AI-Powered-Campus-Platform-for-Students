@@ -17,6 +17,7 @@ const cloudName = process.env.CLOUD_NAME?.trim();
 const cloudApiKey = process.env.CLOUD_API_KEY?.trim();
 const cloudApiSecret = process.env.CLOUD_API_SECRET?.trim();
 const isCloudinaryConfigured = Boolean(cloudName && cloudApiKey && cloudApiSecret);
+let cloudinaryUploadDisabled = false;
 
 if (isCloudinaryConfigured) {
   cloudinary.config({
@@ -86,14 +87,12 @@ const uploadOnCloudinary = async (filePath) => {
     throw new Error(`File not found at path: ${filePath}`);
   }
 
-  if (!isCloudinaryConfigured) {
+  if (!isCloudinaryConfigured || cloudinaryUploadDisabled) {
     const localUrl = saveToLocalUploads(filePath);
-    console.log("[UPLOAD] Saved locally (Cloudinary unconfigured):", localUrl);
     return localUrl;
   }
 
   try {
-    console.log("[UPLOAD] Uploading to Cloudinary:", filePath);
     const uploadResult = await cloudinary.uploader.upload(filePath, {
       resource_type: "auto",
     });
@@ -102,13 +101,13 @@ const uploadOnCloudinary = async (filePath) => {
       fs.unlinkSync(filePath);
     }
 
-    console.log("[UPLOAD] Success! URL:", uploadResult.secure_url);
     return uploadResult.secure_url;
   } catch (error) {
-    console.warn("[UPLOAD] Cloudinary failed:", cloudinaryErrorHint(error));
-    // Fall back to local /uploads so chat, profile, and item images keep working
+    if (error?.http_code === 403 || /missing permissions|forbidden/i.test(error?.message || "")) {
+      cloudinaryUploadDisabled = true;
+    }
+    console.warn("[UPLOAD] Using local /uploads fallback:", cloudinaryErrorHint(error));
     const localUrl = saveToLocalUploads(filePath);
-    console.log("[UPLOAD] Saved locally as fallback:", localUrl);
     return localUrl;
   }
 };
